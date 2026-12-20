@@ -1,0 +1,19 @@
+{
+  "description": "Hand-labelled ground truth for every call to @acme/ledger-client .post() in the demo fleet (non-test code), for the rule: every ledger post must carry idempotencyKey.",
+  "calls": [
+    { "repo": "admin-tools", "file": "src/manual-adjustment.ts", "line": 22, "label": "safe", "why": "key built by a same-file helper" },
+    { "repo": "admin-tools", "file": "src/replay.ts", "line": 8, "label": "unknowable", "why": "body read from a JSON file at runtime" },
+    { "repo": "billing-service", "file": "src/invoices/credit-note.ts", "line": 31, "label": "bug", "why": "renamed copy of the refund flow; aliased import (lc.post)" },
+    { "repo": "checkout-service", "file": "src/orders/place-order.ts", "line": 15, "label": "bug", "why": "no key" },
+    { "repo": "disputes-service", "file": "src/chargebacks.ts", "line": 19, "label": "safe", "why": "key in a variable" },
+    { "repo": "fraud-service", "file": "src/holds.js", "line": 5, "label": "safe", "why": "CommonJS, inline key" },
+    { "repo": "gateway-service", "file": "src/settlement.ts", "line": 6, "label": "bug", "why": "client re-exported from a local module" },
+    { "repo": "merchant-service", "file": "src/adjustments/refund-order.ts", "line": 29, "label": "safe", "why": "copy of the refund flow that already has a key" },
+    { "repo": "payments-service", "file": "src/charges/capture.ts", "line": 8, "label": "safe", "why": "inline key" },
+    { "repo": "payments-service", "file": "src/refunds/issue-refund.ts", "line": 31, "label": "safe", "why": "the incident fix" },
+    { "repo": "payouts-service", "file": "src/payouts/run-payout.ts", "line": 12, "label": "safe", "why": "key spread from a helper in another file" },
+    { "repo": "rewards-service", "file": "src/credit.ts", "line": 5, "label": "bug", "why": "body passed in by a caller in another file, without a key" },
+    { "repo": "subscriptions-service", "file": "src/renewals.ts", "line": 21, "label": "bug", "why": "namespace import, no key" },
+    { "repo": "wallet-service", "file": "src/topups.ts", "line": 8, "label": "bug", "why": "client from a factory" }
+  ]
+}

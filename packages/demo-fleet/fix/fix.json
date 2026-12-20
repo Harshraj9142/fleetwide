@@ -1,0 +1,19 @@
+{
+  "incident": {
+    "key": "INC-2291",
+    "summary": "Customers refunded twice for a single refund request",
+    "severity": "SEV-2",
+    "service": "payments-service",
+    "detectedAt": "2026-12-12T09:41:00Z",
+    "resolvedAt": "2026-12-12T13:05:00Z",
+    "impact": "312 refunds posted twice to the ledger during a ledger latency spike; $48,210 over-refunded.",
+    "rootCause": "The ledger client retries POSTs that time out. Refund postings carried no idempotency key, so the ledger accepted each retry as a new entry."
+  },
+  "pullRequest": {
+    "repo": "payments-service",
+    "id": 482,
+    "title": "Make refund ledger postings idempotent (INC-2291)",
+    "author": "Priya Raman",
+    "changedFiles": ["src/refunds/issue-refund.ts"]
+  }
+}

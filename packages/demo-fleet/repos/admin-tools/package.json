@@ -1,0 +1,1 @@
+{ "name": "admin-tools", "private": true, "dependencies": { "@acme/ledger-client": "^4.2.0" } }

@@ -1,0 +1,3 @@
+# Payments platform
+*                 @acme/payments-core
+/src/refunds/     @acme/payments-refunds

@@ -1,0 +1,1 @@
+{ "name": "fraud-service", "private": true, "dependencies": { "@acme/ledger-client": "^3.9.0" } }

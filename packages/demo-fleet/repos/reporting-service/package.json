@@ -1,0 +1,1 @@
+{ "name": "reporting-service", "private": true, "dependencies": { "@acme/db": "^2.0.1" } }

@@ -1,0 +1,1 @@
+{ "name": "rewards-service", "private": true, "dependencies": { "@acme/ledger-client": "^4.2.0" } }

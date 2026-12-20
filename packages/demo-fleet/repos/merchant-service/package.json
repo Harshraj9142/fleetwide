@@ -1,0 +1,1 @@
+{ "name": "merchant-service", "private": true, "dependencies": { "@acme/ledger-client": "^4.2.0", "@acme/db": "^2.0.1", "pino": "^9.4.0" } }

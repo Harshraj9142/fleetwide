@@ -1,0 +1,10 @@
+{
+  "name": "@airworthy/demo-fleet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "load.mjs",
+  "scripts": {
+    "bundle": "node bundle.mjs"
+  }
+}
