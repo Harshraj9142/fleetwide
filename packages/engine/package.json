@@ -1,0 +1,22 @@
+{
+  "name": "@airworthy/engine",
+  "version": "0.1.0",
+  "description": "Fix-derived, fix-validated inspections: synthesize, validate and sweep",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@babel/parser": "^8.1.9",
+    "@babel/traverse": "^8.1.8",
+    "@babel/types": "^8.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
