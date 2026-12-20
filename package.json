@@ -1,0 +1,16 @@
+{
+  "name": "airworthy",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Airworthy: Airworthiness Directives for software. Fix once. Fixed everywhere. Proven in code.",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "apps/jira/static/ui"
+  ],
+  "scripts": {
+    "build": "npm run build -w @airworthy/engine && npm run build -w @airworthy/bitbucket && npm run gen -w airworthy-jira && npm run build -w airworthy-jira-ui",
+    "test": "npm test -w @airworthy/engine && cd packages/bitbucket && npx vitest run --root . && cd ../../apps/jira && npx vitest run --root .",
+    "preview": "node apps/jira/preview/server.mjs"
+  }
+}
