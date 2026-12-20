@@ -1,0 +1,17 @@
+{
+  "name": "airworthy-jira",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node scripts/gen-demo.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@airworthy/engine": "0.1.0",
+    "@forge/api": "^8.6.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/resolver": "^2.0.2",
+    "@airworthy/bitbucket": "0.1.0"
+  }
+}
