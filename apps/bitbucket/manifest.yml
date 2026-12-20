@@ -1,0 +1,35 @@
+modules:
+  bitbucket:mergeCheck:
+    - key: airworthy-merge-check
+      function: merge-check
+      name: Airworthy
+      description: Blocks pull requests that reintroduce a bug an incident already taught your team about.
+      triggers:
+        - on-code-pushed
+
+  trigger:
+    - key: default-branch-push
+      function: on-push
+      events:
+        - avi:bitbucket:push:repository
+
+  function:
+    - key: merge-check
+      handler: index.mergeCheck
+    - key: on-push
+      handler: index.onPush
+
+permissions:
+  scopes:
+    - read:repository:bitbucket
+    - read:pullrequest:bitbucket
+  external:
+    fetch:
+      backend:
+        - '*.hello.atlassian-dev.net'
+        - '*.atlassian-dev.net'
+
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000001
+  runtime:
+    name: nodejs22.x
