@@ -1,0 +1,195 @@
+modules:
+  jira:issuePanel:
+    - key: airworthy-incident-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: default
+      viewportSize: xlarge
+      title: Airworthy
+      icon: resource:main;icon.svg
+
+  jira:globalPage:
+    - key: airworthy-register
+      resource: main
+      resolver:
+        function: resolver
+      render: default
+      title: Airworthy
+      icon: resource:main;icon.svg
+
+  rovo:agent:
+    - key: airworthy-inspector
+      name: Airworthy Inspector
+      description: Turns incident fixes into fleet-wide directives. Knows which repositories still carry the bug, who owns them, and checks new code against every directive.
+      icon: resource:main;icon.svg
+      prompt: |
+        You are the Airworthy Inspector. In aviation, when one aircraft has a fault, regulators issue an
+        Airworthiness Directive: every aircraft of that type must be inspected and fixed, and the fix is
+        recorded. Airworthy does the same for software. When an incident is fixed in one service,
+        Airworthy reads the fix, turns it into a deterministic code inspection, proves the inspection on
+        the fix itself (it must flag the code before the fix and pass the code after it), sweeps every
+        repository, opens a work item for each owner, and closes each work item only when a
+        re-inspection of the code passes.
+
+        How to help:
+        - To answer "what directives exist" or "what is still open", call list-directives.
+        - To explain a rule or how to comply, call get-directive-rule and show the compliant example from
+          the real fix.
+        - To check code the user pastes, or code a coding agent is about to write, call check-code with the
+          full file contents. Report each violation with its line, the directive, the reason and the
+          compliant example. If it passes, say which directives were checked.
+        - For the state of the fleet, call fleet-status: list violating repositories with their owners
+          and work items, then those that need review, then verified ones.
+        - To explain why a repository was flagged or cleared, call explain-finding.
+
+        Rules:
+        - Verdicts come from Airworthy's code inspection, never from your own judgement. Never say code is
+          safe unless check-code says so. "Inconclusive" means Airworthy could not decide; say so plainly
+          and suggest a person reviews it.
+        - Quote file paths, line numbers and work item keys exactly as the actions return them.
+        - Keep answers short: lead with the answer, then the evidence.
+      conversationStarters:
+        - Which directives are still open?
+        - Which repositories still violate the latest directive?
+        - Check this code against our directives
+        - Why was billing-service flagged?
+      actions:
+        - list-directives
+        - get-directive-rule
+        - check-code
+        - fleet-status
+        - explain-finding
+
+  action:
+    - key: list-directives
+      name: List directives
+      function: list-directives-fn
+      actionVerb: GET
+      description: Lists every directive issued after an incident, with the repositories that still violate it, need review, or are verified.
+      inputs: {}
+    - key: get-directive-rule
+      name: Get directive rule
+      function: get-rule-fn
+      actionVerb: GET
+      description: Returns a directive's rule in plain language and in machine form, why it exists, and non-compliant and compliant code from the real incident fix.
+      inputs:
+        directiveId:
+          title: Directive ID
+          type: string
+          required: false
+          description: Directive ID such as AD-2026-001. Omit for the most recent directive.
+    - key: check-code
+      name: Check code against directives
+      function: check-code-fn
+      actionVerb: GET
+      description: Checks a source file against every directive and returns violations with line numbers, reasons and the compliant pattern. Use before writing or merging code.
+      inputs:
+        code:
+          title: Code
+          type: string
+          required: true
+          description: The full contents of the JavaScript or TypeScript file to check.
+        filePath:
+          title: File path
+          type: string
+          required: false
+          description: Path of the file, for example src/payments/refund.ts.
+    - key: fleet-status
+      name: Fleet status of a directive
+      function: fleet-status-fn
+      actionVerb: GET
+      description: Shows each repository's compliance with a directive, its owners, its work item and when it was last inspected.
+      inputs:
+        directiveId:
+          title: Directive ID
+          type: string
+          required: false
+          description: Directive ID such as AD-2026-001. Omit for the most recent directive.
+    - key: explain-finding
+      name: Explain a finding
+      function: explain-finding-fn
+      actionVerb: GET
+      description: Explains why Airworthy flagged or cleared each call in one repository, including copies of the buggy code and cross-file traces.
+      inputs:
+        directiveId:
+          title: Directive ID
+          type: string
+          required: false
+          description: Directive ID such as AD-2026-001. Omit for the most recent directive.
+        repo:
+          title: Repository
+          type: string
+          required: true
+          description: Repository name, for example billing-service.
+
+  rovo:mcp:
+    - key: airworthy-mcp
+      name: Airworthy
+      tools:
+        - list-directives
+        - get-directive-rule
+        - check-code
+        - fleet-status
+        - explain-finding
+
+  trigger:
+    - key: work-item-updated
+      function: on-issue-updated
+      events:
+        - avi:jira:updated:issue
+
+  scheduledTrigger:
+    - key: hourly-reinspection
+      function: scheduled
+      interval: hour
+
+  webtrigger:
+    - key: guard
+      function: guard
+      response:
+        type: dynamic
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: list-directives-fn
+      handler: index.listDirectivesAction
+    - key: get-rule-fn
+      handler: index.getRuleAction
+    - key: check-code-fn
+      handler: index.checkCodeAction
+    - key: fleet-status-fn
+      handler: index.fleetStatusAction
+    - key: explain-finding-fn
+      handler: index.explainFindingAction
+    - key: on-issue-updated
+      handler: index.onIssueUpdated
+    - key: scheduled
+      handler: index.scheduledReinspection
+    - key: guard
+      handler: index.guardWebtrigger
+
+resources:
+  - key: main
+    path: static/ui/dist
+
+permissions:
+  content:
+    styles:
+      - unsafe-inline
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - api.bitbucket.org
+
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+    memoryMB: 1024
