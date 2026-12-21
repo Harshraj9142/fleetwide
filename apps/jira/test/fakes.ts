@@ -1,11 +1,18 @@
 // In-memory stand-ins for Forge KVS and the Jira REST API, so the whole flow runs locally.
 export const store = new Map<string, unknown>();
 
+// Forge KVS rejects keys outside this pattern, so the fake does too.
+const KEY = /^(?!\s+$)[a-zA-Z0-9:._\s\-#]+$/;
+function checkKey(k: string): string {
+  if (!KEY.test(k)) throw new Error(`Field 'key' must match pattern ${KEY.source}: ${k}`);
+  return k;
+}
+
 export const kvsMock = {
   kvs: {
-    get: async (k: string) => structuredClone(store.get(k)),
-    set: async (k: string, v: unknown) => void store.set(k, structuredClone(v)),
-    delete: async (k: string) => void store.delete(k),
+    get: async (k: string) => structuredClone(store.get(checkKey(k))),
+    set: async (k: string, v: unknown) => void store.set(checkKey(k), structuredClone(v)),
+    delete: async (k: string) => void store.delete(checkKey(k)),
     query: () => {
       let prefix = '';
       let limit = 50;

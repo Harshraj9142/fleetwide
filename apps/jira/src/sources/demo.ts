@@ -6,6 +6,10 @@ import { contentHash, type FixRef, type FleetSource, type LoadedRepo } from './s
 
 const OVERRIDE = 'demo-file:';
 
+// Forge storage keys may only use letters, digits, spaces and : . _ - #, so '/' in a path is stored as '#'.
+const fileKey = (repo: string, path: string) => `${OVERRIDE}${repo}:${path.replace(/\//g, '#')}`;
+const pathFromKey = (repo: string, key: string) => key.slice(`${OVERRIDE}${repo}:`.length).replace(/#/g, '/');
+
 /**
  * The bundled "Acme Pay" fleet: 14 services. Edits made in the demo code editor are stored as
  * overrides, so judges can change code and watch Fleetwide re-inspect it.
@@ -41,7 +45,7 @@ export async function demoOverrides(repo: string): Promise<Map<string, string>> 
     let q = kvs.query().where('key', WhereConditions.beginsWith(`${OVERRIDE}${repo}:`)).limit(50);
     if (cursor) q = q.cursor(cursor);
     const page = await q.getMany<string>();
-    for (const r of page.results) out.set(r.key.slice(`${OVERRIDE}${repo}:`.length), r.value);
+    for (const r of page.results) out.set(pathFromKey(repo, r.key), r.value);
     cursor = page.nextCursor;
   } while (cursor);
   return out;
@@ -50,15 +54,15 @@ export async function demoOverrides(repo: string): Promise<Map<string, string>> 
 export async function setDemoFile(repo: string, path: string, content: string): Promise<void> {
   const base = DEMO.fleet.find((r) => r.name === repo)?.files.find((f) => f.path === path);
   if (!base) throw new Error(`Unknown demo file: ${repo}/${path}`);
-  if (base.content === content) await kvs.delete(`${OVERRIDE}${repo}:${path}`);
-  else await kvs.set(`${OVERRIDE}${repo}:${path}`, content);
+  if (base.content === content) await kvs.delete(fileKey(repo, path));
+  else await kvs.set(fileKey(repo, path), content);
 }
 
 export async function resetDemoFiles(): Promise<number> {
   let n = 0;
   for (const r of DEMO.fleet) {
     for (const path of (await demoOverrides(r.name)).keys()) {
-      await kvs.delete(`${OVERRIDE}${r.name}:${path}`);
+      await kvs.delete(fileKey(r.name, path));
       n++;
     }
   }
