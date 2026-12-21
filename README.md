@@ -98,6 +98,21 @@ Fleetwide starts in **demo mode** on the bundled Acme Pay fleet, so it works wit
 workspace, choose Bitbucket in Fleetwide settings and set `BITBUCKET_EMAIL` and `BITBUCKET_API_TOKEN` (an API token
 with repository and pull request read scopes) with `forge variables set --encrypt`.
 
+## Connect a coding agent over MCP
+
+Fleetwide's five actions (`list-directives`, `get-directive-rule`, `check-code`, `fleet-status`, `explain-finding`)
+are exposed through `rovo:mcp`, so a coding agent can check its own code against your directives.
+
+1. A site admin turns it on: Atlassian Administration → Apps → Sites → your site → Connected apps → Fleetwide →
+   **Tools** → **Enable tools**.
+2. Add the server to an MCP client. With Claude Code:
+
+   ```bash
+   claude mcp add --transport http fleetwide https://mcp.atlassian.com/forge/d28e7dee-0758-4584-ac9d-f70755d5ebf8
+   ```
+
+3. Run `/mcp` in Claude Code, sign in, choose your site and approve. Tools run with your own Jira permissions.
+
 ## Privacy and terms
 
 See [PRIVACY.md](PRIVACY.md) for what the apps read and store, and [TERMS.md](TERMS.md) for the terms of use.
