@@ -97,3 +97,7 @@ cd ../jira && forge variables set --encrypt FLEETWIDE_SHARED_SECRET <same string
 Fleetwide starts in **demo mode** on the bundled Acme Pay fleet, so it works without Bitbucket. To sweep a real
 workspace, choose Bitbucket in Fleetwide settings and set `BITBUCKET_EMAIL` and `BITBUCKET_API_TOKEN` (an API token
 with repository and pull request read scopes) with `forge variables set --encrypt`.
+
+## Privacy and terms
+
+See [PRIVACY.md](PRIVACY.md) for what the apps read and store, and [TERMS.md](TERMS.md) for the terms of use.
