@@ -247,17 +247,23 @@ function FleetEditor({ onPushed }: { onPushed: () => void }) {
   }, [files]);
 
   useEffect(() => {
-    if (!path) return;
+    // Only load a file that belongs to the selected repository, and ignore answers that arrive after the selection changed.
+    if (!path || !files.includes(path)) return;
+    let live = true;
     setCheck(null);
     setPushed(null);
     call<{ content: string }>('demoFile', { repo, path }).then(
       (r) => {
+        if (!live) return;
         setContent(r.content);
         setOriginal(r.content);
       },
-      (e) => setError(String(e.message ?? e)),
+      (e) => live && setError(String(e.message ?? e)),
     );
-  }, [repo, path]);
+    return () => {
+      live = false;
+    };
+  }, [repo, path, files]);
 
   const run = async (kind: 'check' | 'push') => {
     setBusy(kind);
