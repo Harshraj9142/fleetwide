@@ -80,7 +80,7 @@ function Empty() {
     <div className="card">
       <h2>No directives yet</h2>
       <p className="subtle">
-        Open an incident in Jira Service Management, find the <strong>Airworthy</strong> panel, and issue a directive from the fix that resolved it. Directive turns the fix
+        Open an incident in Jira Service Management, find the <strong>Airworthy</strong> panel, and issue a directive from the fix that resolved it. Airworthy turns the fix
         into an inspection, proves it on the fix, and sweeps every repository.
       </p>
     </div>
