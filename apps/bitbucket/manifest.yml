@@ -1,8 +1,8 @@
 modules:
   bitbucket:mergeCheck:
-    - key: antibody-merge-check
+    - key: fleetwide-merge-check
       function: merge-check
-      name: Antibody
+      name: Fleetwide
       description: Blocks pull requests that reintroduce a bug an incident already taught your team about.
       triggers:
         - on-code-pushed

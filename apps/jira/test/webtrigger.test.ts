@@ -10,20 +10,20 @@ const { guardWebtrigger } = await import('../src/index');
 const svc = await import('../src/service');
 const { DEMO } = await import('../src/generated/demo');
 
-/** Signs exactly like Antibody Guard (apps/bitbucket/src/index.ts). */
+/** Signs exactly like Fleetwide Guard (apps/bitbucket/src/index.ts). */
 function signed(body: unknown, secret = 's3cret', ts = String(Date.now())) {
   const payload = JSON.stringify(body);
   const sig = createHmac('sha256', secret).update(`${ts}.${payload}`).digest('hex');
-  return { method: 'POST' as const, body: payload, path: '/', headers: { 'x-antibody-timestamp': [ts], 'x-antibody-signature': [sig] }, queryParameters: {} };
+  return { method: 'POST' as const, body: payload, path: '/', headers: { 'x-fleetwide-timestamp': [ts], 'x-fleetwide-signature': [sig] }, queryParameters: {} };
 }
 
 beforeEach(() => {
   store.clear();
   jira.reset();
-  process.env.ANTIBODY_SHARED_SECRET = 's3cret';
+  process.env.FLEETWIDE_SHARED_SECRET = 's3cret';
 });
 
-describe('Antibody Guard web trigger', () => {
+describe('Fleetwide Guard web trigger', () => {
   test('rejects unsigned, wrongly signed and stale requests', async () => {
     expect((await guardWebtrigger({ ...signed({ op: 'directives' }), headers: {} })).statusCode).toBe(401);
     expect((await guardWebtrigger(signed({ op: 'directives' }, 'wrong'))).statusCode).toBe(401);

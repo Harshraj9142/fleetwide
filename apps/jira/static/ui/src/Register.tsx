@@ -31,8 +31,8 @@ export function Register() {
     <div className="page">
       <div className="row spread">
         <div>
-          <h1>Antibody</h1>
-          <div className="subtle">One incident. Fleet-wide immunity.</div>
+          <h1>Fleetwide</h1>
+          <div className="subtle">Fix once. Fixed fleet-wide.</div>
         </div>
       </div>
       <div className="tabs" role="tablist">
@@ -80,7 +80,7 @@ function Empty() {
     <div className="card">
       <h2>No directives yet</h2>
       <p className="subtle">
-        Open an incident in Jira Service Management, find the <strong>Antibody</strong> panel, and issue a directive from the fix that resolved it. Antibody turns the fix
+        Open an incident in Jira Service Management, find the <strong>Fleetwide</strong> panel, and issue a directive from the fix that resolved it. Fleetwide turns the fix
         into an inspection, proves it on the fix, and sweeps every repository.
       </p>
     </div>
@@ -322,7 +322,7 @@ function FleetEditor({ onPushed }: { onPushed: () => void }) {
                 {p.workItem && p.previous !== p.state && (
                   <>
                     {' '}
-                    · work item <IssueLink k={p.workItem} /> {p.state === 'verified' ? 'closed by Antibody' : p.state === 'affected' ? 'reopened' : 'updated'}
+                    · work item <IssueLink k={p.workItem} /> {p.state === 'verified' ? 'closed by Fleetwide' : p.state === 'affected' ? 'reopened' : 'updated'}
                   </>
                 )}
               </div>
@@ -419,7 +419,7 @@ function SettingsForm() {
       {error && <div className="mt-s"><ErrorBanner error={error} /></div>}
       {guardUrl && (
         <div className="mt small subtle">
-          Antibody Guard (Bitbucket) pairing URL: <code style={{ wordBreak: 'break-all' }}>{guardUrl}</code>
+          Fleetwide Guard (Bitbucket) pairing URL: <code style={{ wordBreak: 'break-all' }}>{guardUrl}</code>
         </div>
       )}
     </div>

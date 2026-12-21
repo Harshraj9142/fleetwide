@@ -1,16 +1,16 @@
 {
-  "name": "antibody",
+  "name": "fleetwide",
   "private": true,
   "version": "0.1.0",
-  "description": "Antibody: one incident, fleet-wide immunity. Turns an incident fix into a proven code inspection across every repository, on Atlassian Forge.",
+  "description": "Fleetwide: fix once, fixed fleet-wide. Turns an incident fix into a proven code inspection across every repository, on Atlassian Forge.",
   "workspaces": [
     "packages/*",
     "apps/*",
     "apps/jira/static/ui"
   ],
   "scripts": {
-    "build": "npm run build -w @antibody/engine && npm run build -w @antibody/bitbucket && npm run gen -w antibody-jira && npm run build -w antibody-jira-ui",
-    "test": "npm test -w @antibody/engine && cd packages/bitbucket && npx vitest run --root . && cd ../../apps/jira && npx vitest run --root .",
+    "build": "npm run build -w @fleetwide/engine && npm run build -w @fleetwide/bitbucket && npm run gen -w fleetwide-jira && npm run build -w fleetwide-jira-ui",
+    "test": "npm test -w @fleetwide/engine && cd packages/bitbucket && npx vitest run --root . && cd ../../apps/jira && npx vitest run --root .",
     "preview": "node apps/jira/preview/server.mjs"
   }
 }

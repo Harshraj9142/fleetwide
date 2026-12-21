@@ -1,5 +1,5 @@
 {
-  "name": "@antibody/demo-fleet",
+  "name": "@fleetwide/demo-fleet",
   "version": "0.1.0",
   "private": true,
   "type": "module",

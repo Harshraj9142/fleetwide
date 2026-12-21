@@ -1,4 +1,4 @@
-import { CODEOWNERS_PATHS, type Fix, type SourceFile } from '@antibody/engine';
+import { CODEOWNERS_PATHS, type Fix, type SourceFile } from '@fleetwide/engine';
 export interface PullRequestInfo {
   repo: string;
   id: number | string;

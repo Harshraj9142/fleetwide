@@ -32,7 +32,7 @@ const safe = (fn: (req: Req) => Promise<unknown>) => async (req: Req) => {
 resolver.define('draft', safe(async (req) => {
   const c = ctx(req);
   const key = req.payload?.issueKey ?? c.issueKey;
-  if (!key) throw new Error('Open Antibody from an incident.');
+  if (!key) throw new Error('Open Fleetwide from an incident.');
   return draft(key, { prUrl: req.payload?.prUrl, siteUrl: c.siteUrl });
 }));
 
@@ -105,7 +105,7 @@ export async function scheduledReinspection() {
   }
 }
 
-// ---------------------------------------------------------------- web trigger for Antibody Guard (Bitbucket)
+// ---------------------------------------------------------------- web trigger for Fleetwide Guard (Bitbucket)
 
 const json = (statusCode: number, body: unknown): WebTriggerResponse => ({
   statusCode,
@@ -114,10 +114,10 @@ const json = (statusCode: number, body: unknown): WebTriggerResponse => ({
 });
 
 function verified(req: WebTriggerRequest): boolean {
-  const secret = process.env.ANTIBODY_SHARED_SECRET;
+  const secret = process.env.FLEETWIDE_SHARED_SECRET;
   if (!secret) return false;
-  const ts = req.headers['x-antibody-timestamp']?.[0] ?? '';
-  const sig = req.headers['x-antibody-signature']?.[0] ?? '';
+  const ts = req.headers['x-fleetwide-timestamp']?.[0] ?? '';
+  const sig = req.headers['x-fleetwide-signature']?.[0] ?? '';
   if (!ts || Math.abs(Date.now() - Number(ts)) > 5 * 60_000) return false;
   const want = createHmac('sha256', secret).update(`${ts}.${req.body}`).digest('hex');
   return sig.length === want.length && timingSafeEqual(Buffer.from(sig), Buffer.from(want));

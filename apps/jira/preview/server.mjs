@@ -22,7 +22,7 @@ const ui = await createServer({
   plugins: [
     react(),
     {
-      name: 'antibody-preview-backend',
+      name: 'fleetwide-preview-backend',
       configureServer(server) {
         server.middlewares.use('/__invoke', (req, res) => {
           let body = '';

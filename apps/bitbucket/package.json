@@ -1,10 +1,10 @@
 {
-  "name": "antibody-bitbucket",
+  "name": "fleetwide-bitbucket",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@antibody/bitbucket": "0.1.0",
+    "@fleetwide/bitbucket": "0.1.0",
     "@forge/api": "^8.6.1"
   }
 }

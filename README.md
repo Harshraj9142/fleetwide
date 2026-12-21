@@ -1,19 +1,19 @@
-# Antibody
+# Fleetwide
 
-**One incident. Fleet-wide immunity.**
+**Fix once. Fixed fleet-wide.**
 
 When an incident is fixed in one service, the same bug usually still exists elsewhere: copied handlers, shared
 patterns, code written by people (and coding agents) who never saw the postmortem. "Check other services for the same
 issue" is the action item that never gets done.
 
-An immune system meets an infection once, then remembers it: it finds the same threat anywhere in the body and stops
-it coming back. Antibody gives a fleet of services that memory, on Atlassian Forge. Each lesson becomes a **directive**
-(named after aviation's Airworthiness Directives, where one aircraft's fault means every aircraft of that type is
-inspected and fixed): a rule proven on the real fix, swept across every repository, and enforced on new code.
+Aviation solved this decades ago with **Airworthiness Directives**: when one aircraft has a fault, every aircraft of
+that type must be inspected and fixed, and each fix is recorded. Fleetwide brings that discipline to software, on
+Atlassian Forge. Each incident fix becomes a **directive**: a rule proven on the real fix, swept across every
+repository, and enforced on new code.
 
 ## What it does
 
-1. **Reads the fix.** On a Jira Service Management incident, Antibody reads the pull request that fixed it and works
+1. **Reads the fix.** On a Jira Service Management incident, Fleetwide reads the pull request that fixed it and works
    out what changed, as a machine-checkable rule (for example: *every `.post()` on a `@acme/ledger-client` client must
    pass `idempotencyKey`*).
 2. **Proves the rule on the fix itself.** A rule is only issued if it flags the code *before* the fix, passes the code
@@ -34,11 +34,11 @@ inspected and fixed): a rule proven on the real fix, swept across every reposito
 |---|---|
 | `jira:issuePanel` on incidents: read the fix, choose the rule, issue the directive | `apps/jira` |
 | `jira:globalPage`: the directive register, fleet map, demo code editor, settings | `apps/jira` |
-| `rovo:agent` **Antibody Inspector** with five `action`s | `apps/jira/manifest.yml` |
+| `rovo:agent` **Fleetwide Inspector** with five `action`s | `apps/jira/manifest.yml` |
 | `rovo:mcp` exposing the same actions to external coding agents | `apps/jira/manifest.yml` |
 | `trigger` on `avi:jira:updated:issue`: a work item closed by hand is re-inspected | `apps/jira/src/index.ts` |
-| `webtrigger` (HMAC-signed) paired with Antibody Guard | `apps/jira/src/index.ts` |
-| `bitbucket:mergeCheck` and `avi:bitbucket:push:repository` trigger: **Antibody Guard** | `apps/bitbucket` |
+| `webtrigger` (HMAC-signed) paired with Fleetwide Guard | `apps/jira/src/index.ts` |
+| `bitbucket:mergeCheck` and `avi:bitbucket:push:repository` trigger: **Fleetwide Guard** | `apps/bitbucket` |
 | Forge KVS for directives, settings and demo edits | `apps/jira/src/store.ts` |
 
 ## Repository layout
@@ -47,9 +47,9 @@ inspected and fixed): a rule proven on the real fix, swept across every reposito
 packages/engine       the inspection engine: fix reading, validation gate, sweep, clone detection (no AI, deterministic)
 packages/bitbucket    Bitbucket Cloud reader shared by both apps
 packages/demo-fleet   "Acme Pay": 14 services, the double-refund incident and its fix, hand-labelled ground truth
-apps/jira             Antibody for Jira and JSM (Forge app)
+apps/jira             Fleetwide for Jira and JSM (Forge app)
 apps/jira/static/ui   Custom UI (React)
-apps/bitbucket        Antibody Guard for Bitbucket (Forge app)
+apps/bitbucket        Fleetwide Guard for Bitbucket (Forge app)
 ```
 
 ## Results on the demo fleet
@@ -59,7 +59,7 @@ Measured by `packages/engine/test/demo-fleet.test.ts` against the hand-labelled 
 | | Violations found | False alarms | Violations missed |
 |---|---|---|---|
 | Text search for `ledger.post(` | 3 of 6 | 10 | 3 |
-| Antibody | 6 of 6 | 0 | 0 |
+| Fleetwide | 6 of 6 | 0 | 0 |
 
 The demo fleet was written to contain realistic hard cases; it is not a benchmark. Each case is listed with its reason in
 `expected.json`.
@@ -76,24 +76,24 @@ npm run preview        # http://localhost:5173 (global page) and http://localhos
 ## Deploy
 
 ```bash
-# Antibody for Jira
+# Fleetwide for Jira
 npm run build          # always build before deploying
 cd apps/jira
 forge register         # first time only
 forge deploy
 forge install --product jira --site <your-site>.atlassian.net
 
-# Antibody Guard for Bitbucket (optional: merge check and verification on push)
+# Fleetwide Guard for Bitbucket (optional: merge check and verification on push)
 cd ../bitbucket
 forge register
-forge variables set --encrypt ANTIBODY_URL <web trigger URL shown in Antibody settings>
-forge variables set --encrypt ANTIBODY_SHARED_SECRET <a long random string>
+forge variables set --encrypt FLEETWIDE_URL <web trigger URL shown in Fleetwide settings>
+forge variables set --encrypt FLEETWIDE_SHARED_SECRET <a long random string>
 forge deploy
 forge install --product bitbucket --site <workspace>
 # and the same secret in the Jira app:
-cd ../jira && forge variables set --encrypt ANTIBODY_SHARED_SECRET <same string> && forge deploy
+cd ../jira && forge variables set --encrypt FLEETWIDE_SHARED_SECRET <same string> && forge deploy
 ```
 
-Antibody starts in **demo mode** on the bundled Acme Pay fleet, so it works without Bitbucket. To sweep a real
-workspace, choose Bitbucket in Antibody settings and set `BITBUCKET_EMAIL` and `BITBUCKET_API_TOKEN` (an API token
+Fleetwide starts in **demo mode** on the bundled Acme Pay fleet, so it works without Bitbucket. To sweep a real
+workspace, choose Bitbucket in Fleetwide settings and set `BITBUCKET_EMAIL` and `BITBUCKET_API_TOKEN` (an API token
 with repository and pull request read scopes) with `forge variables set --encrypt`.

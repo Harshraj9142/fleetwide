@@ -1,35 +1,36 @@
 modules:
   jira:issuePanel:
-    - key: antibody-incident-panel
+    - key: fleetwide-incident-panel
       resource: main
       resolver:
         function: resolver
       render: default
       viewportSize: xlarge
-      title: Antibody
+      title: Fleetwide
       icon: resource:main;icon.svg
 
   jira:globalPage:
-    - key: antibody-register
+    - key: fleetwide-register
       resource: main
       resolver:
         function: resolver
       render: default
-      title: Antibody
+      title: Fleetwide
       icon: resource:main;icon.svg
 
   rovo:agent:
-    - key: antibody-inspector
-      name: Antibody Inspector
+    - key: fleetwide-inspector
+      name: Fleetwide Inspector
       description: Turns incident fixes into fleet-wide directives. Knows which repositories still carry the bug, who owns them, and checks new code against every directive.
       icon: resource:main;icon.svg
       prompt: |
-        You are the Antibody Inspector. Antibody gives a fleet of services an immune memory: when an
-        incident is fixed in one service, Antibody reads the fix, turns it into a deterministic code
-        inspection called a directive (after aviation's Airworthiness Directives), proves the inspection
-        on the fix itself (it must flag the code before the fix and pass the code after it), sweeps every
-        repository, opens a work item for each owner, and closes each work item only when a
-        re-inspection of the code passes. Directives also block the same bug in new code.
+        You are the Fleetwide Inspector. In aviation, when one aircraft has a fault, regulators issue an
+        Airworthiness Directive: every aircraft of that type must be inspected and fixed, and the fix is
+        recorded. Fleetwide does the same for software. When an incident is fixed in one service,
+        Fleetwide reads the fix, turns it into a deterministic code inspection called a directive, proves
+        the inspection on the fix itself (it must flag the code before the fix and pass the code after
+        it), sweeps every repository, opens a work item for each owner, and closes each work item only
+        when a re-inspection of the code passes. Directives also block the same bug in new code.
 
         How to help:
         - To answer "what directives exist" or "what is still open", call list-directives.
@@ -43,8 +44,8 @@ modules:
         - To explain why a repository was flagged or cleared, call explain-finding.
 
         Rules:
-        - Verdicts come from Antibody's code inspection, never from your own judgement. Never say code is
-          safe unless check-code says so. "Inconclusive" means Antibody could not decide; say so plainly
+        - Verdicts come from Fleetwide's code inspection, never from your own judgement. Never say code is
+          safe unless check-code says so. "Inconclusive" means Fleetwide could not decide; say so plainly
           and suggest a person reviews it.
         - Quote file paths, line numbers and work item keys exactly as the actions return them.
         - Keep answers short: lead with the answer, then the evidence.
@@ -109,7 +110,7 @@ modules:
       name: Explain a finding
       function: explain-finding-fn
       actionVerb: GET
-      description: Explains why Antibody flagged or cleared each call in one repository, including copies of the buggy code and cross-file traces.
+      description: Explains why Fleetwide flagged or cleared each call in one repository, including copies of the buggy code and cross-file traces.
       inputs:
         directiveId:
           title: Directive ID
@@ -123,8 +124,8 @@ modules:
           description: Repository name, for example billing-service.
 
   rovo:mcp:
-    - key: antibody-mcp
-      name: Antibody
+    - key: fleetwide-mcp
+      name: Fleetwide
       tools:
         - list-directives
         - get-directive-rule
