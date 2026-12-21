@@ -3,7 +3,8 @@ modules:
     - key: fleetwide-merge-check
       function: merge-check
       name: Fleetwide
-      description: Blocks pull requests that reintroduce a bug an incident already taught your team about.
+      description: Blocks pull requests that reintroduce a bug an incident already
+        taught your team about.
       triggers:
         - on-code-pushed
 
@@ -26,10 +27,10 @@ permissions:
   external:
     fetch:
       backend:
-        - '*.hello.atlassian-dev.net'
-        - '*.atlassian-dev.net'
+        - address: "*.hello.atlassian-dev.net"
+        - address: "*.atlassian-dev.net"
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000001
+  id: ari:cloud:ecosystem::app/3fe23a2d-6e8e-443e-8108-da86c825d587
   runtime:
     name: nodejs22.x

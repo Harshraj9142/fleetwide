@@ -21,7 +21,9 @@ modules:
   rovo:agent:
     - key: fleetwide-inspector
       name: Fleetwide Inspector
-      description: Turns incident fixes into fleet-wide directives. Knows which repositories still carry the bug, who owns them, and checks new code against every directive.
+      description: Turns incident fixes into fleet-wide directives. Knows which
+        repositories still carry the bug, who owns them, and checks new code
+        against every directive.
       icon: resource:main;icon.svg
       prompt: |
         You are the Fleetwide Inspector. In aviation, when one aircraft has a fault, regulators issue an
@@ -66,13 +68,16 @@ modules:
       name: List directives
       function: list-directives-fn
       actionVerb: GET
-      description: Lists every directive issued after an incident, with the repositories that still violate it, need review, or are verified.
+      description: Lists every directive issued after an incident, with the
+        repositories that still violate it, need review, or are verified.
       inputs: {}
     - key: get-directive-rule
       name: Get directive rule
       function: get-rule-fn
       actionVerb: GET
-      description: Returns a directive's rule in plain language and in machine form, why it exists, and non-compliant and compliant code from the real incident fix.
+      description: Returns a directive's rule in plain language and in machine form,
+        why it exists, and non-compliant and compliant code from the real
+        incident fix.
       inputs:
         directiveId:
           title: Directive ID
@@ -83,7 +88,9 @@ modules:
       name: Check code against directives
       function: check-code-fn
       actionVerb: GET
-      description: Checks a source file against every directive and returns violations with line numbers, reasons and the compliant pattern. Use before writing or merging code.
+      description: Checks a source file against every directive and returns violations
+        with line numbers, reasons and the compliant pattern. Use before writing
+        or merging code.
       inputs:
         code:
           title: Code
@@ -99,7 +106,8 @@ modules:
       name: Fleet status of a directive
       function: fleet-status-fn
       actionVerb: GET
-      description: Shows each repository's compliance with a directive, its owners, its work item and when it was last inspected.
+      description: Shows each repository's compliance with a directive, its owners,
+        its work item and when it was last inspected.
       inputs:
         directiveId:
           title: Directive ID
@@ -110,7 +118,8 @@ modules:
       name: Explain a finding
       function: explain-finding-fn
       actionVerb: GET
-      description: Explains why Fleetwide flagged or cleared each call in one repository, including copies of the buggy code and cross-file traces.
+      description: Explains why Fleetwide flagged or cleared each call in one
+        repository, including copies of the buggy code and cross-file traces.
       inputs:
         directiveId:
           title: Directive ID
@@ -146,7 +155,7 @@ modules:
 
   webtrigger:
     - key: guard
-      function: guard
+      function: guard-fn
       response:
         type: dynamic
 
@@ -167,7 +176,7 @@ modules:
       handler: index.onIssueUpdated
     - key: scheduled
       handler: index.scheduledReinspection
-    - key: guard
+    - key: guard-fn
       handler: index.guardWebtrigger
 
 resources:
@@ -186,10 +195,10 @@ permissions:
   external:
     fetch:
       backend:
-        - api.bitbucket.org
+        - address: api.bitbucket.org
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/d28e7dee-0758-4584-ac9d-f70755d5ebf8
   runtime:
     name: nodejs22.x
     memoryMB: 1024
