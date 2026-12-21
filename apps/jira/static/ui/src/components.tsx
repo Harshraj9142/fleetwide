@@ -18,9 +18,14 @@ export function openIssue(key: string) {
 export function IssueLink({ k }: { k: string }) {
   return (
     <a
+      role="link"
+      tabIndex={0}
       onClick={(e) => {
         e.preventDefault();
         openIssue(k);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') openIssue(k);
       }}
     >
       {k}
@@ -28,20 +33,69 @@ export function IssueLink({ k }: { k: string }) {
   );
 }
 
-const STATE: Record<RepoState, { label: string; icon: string; cls: string }> = {
-  affected: { label: 'Violation', icon: '✕', cls: 'danger' },
-  review: { label: 'Needs review', icon: '?', cls: 'warn' },
-  verified: { label: 'Verified', icon: '✓', cls: 'ok' },
-  clear: { label: 'Clear', icon: '–', cls: '' },
+// ---------------------------------------------------------------- brand and icons
+
+/** The Fleetwide mark: a formation, led by the fixed one. Same artwork as public/icon.svg. */
+export function BrandMark({ size = 32 }: { size?: number }) {
+  return (
+    <svg className="brand-mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="1" y="1" width="22" height="22" rx="6" fill="#1D3B8B" />
+      <path d="M8.4 10.2 12 6.6l3.6 3.6" fill="none" stroke="#4BCE97" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4.6 16.4 8.2 12.8l3.6 3.6M12.2 16.4l3.6-3.6 3.6 3.6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const ICONS = {
+  check: 'M3.5 8.5 6.5 11.5 12.5 4.5',
+  cross: 'M4.5 4.5l7 7M11.5 4.5l-7 7',
+  minus: 'M4 8h8',
+  question: 'M5.8 6a2.2 2.2 0 1 1 3.3 1.9c-.7.4-1.1.9-1.1 1.6v.4M8 12.2v.1',
+  info: 'M8 1.9a6.1 6.1 0 1 1 0 12.2A6.1 6.1 0 0 1 8 1.9zM8 7.3v3.9M8 5v.1',
+  alert: 'M8 1.9a6.1 6.1 0 1 1 0 12.2A6.1 6.1 0 0 1 8 1.9zM8 4.9v3.8M8 10.9v.1',
+  arrow: 'M3.5 8h9M9 4.5 12.5 8 9 11.5',
+  calendar: 'M3.5 5.5h9v7h-9zM3.5 8h9M6 3.8v2.4M10 3.8v2.4',
+  repo: 'M4 3.5h7.5v9H4zM6 6h3.5M6 8.5h3.5',
+  refresh: 'M12 7.5a4 4 0 1 1-1.2-2.9M12 3.5v2.8H9.2',
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, size = 16, className }: { name: IconName; size?: number; className?: string }) {
+  return (
+    <svg className={`icon ${className ?? ''}`} width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path d={ICONS[name]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- status
+
+const STATE: Record<RepoState, { label: string; icon: IconName; cls: string }> = {
+  affected: { label: 'Violation', icon: 'cross', cls: 'danger' },
+  review: { label: 'Needs review', icon: 'question', cls: 'warn' },
+  verified: { label: 'Verified', icon: 'check', cls: 'ok' },
+  clear: { label: 'Clear', icon: 'minus', cls: 'neutral' },
 };
 
 export function StateBadge({ state }: { state: RepoState }) {
   const s = STATE[state];
   return (
-    <span className={`badge ${s.cls}`}>
-      <span aria-hidden>{s.icon}</span>
+    <span className={`lozenge ${s.cls}`}>
+      <Icon name={s.icon} size={12} />
       {s.label}
     </span>
+  );
+}
+
+export function DirectiveStatus({ status }: { status: DirectiveRecord['status'] }) {
+  return status === 'complied' ? (
+    <span className="lozenge ok bold">
+      <Icon name="check" size={12} />
+      Fleet complies
+    </span>
+  ) : (
+    <span className="lozenge danger bold">Active</span>
   );
 }
 
@@ -56,27 +110,68 @@ export function Spinner({ label }: { label?: string }) {
 
 export function ErrorBanner({ error }: { error: string }) {
   return (
-    <div className="banner danger">
-      <strong>Something went wrong.</strong> <span>{error}</span>
+    <div className="banner danger" role="alert">
+      <Icon name="alert" className="banner-icon" />
+      <div>
+        <strong>Something went wrong.</strong> <span>{error}</span>
+      </div>
     </div>
   );
 }
 
+export function Banner({ tone, title, children }: { tone: 'info' | 'ok' | 'warn' | 'danger'; title?: ReactNode; children?: ReactNode }) {
+  const icon: IconName = tone === 'ok' ? 'check' : tone === 'danger' ? 'cross' : tone === 'warn' ? 'alert' : 'info';
+  return (
+    <div className={`banner ${tone}`}>
+      <Icon name={icon} className="banner-icon" />
+      <div>
+        {title && <strong>{title} </strong>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- layout
+
 export function SectionTitle({ step, done, children }: { step?: number; done?: boolean; children: ReactNode }) {
   return (
     <div className="section-title">
-      {step !== undefined && <span className={`step ${done ? 'done' : ''}`}>{done ? '✓' : step}</span>}
+      {step !== undefined && <span className={`step ${done ? 'done' : ''}`}>{done ? <Icon name="check" size={14} /> : step}</span>}
       <h2>{children}</h2>
     </div>
   );
 }
 
+/** A card with a title row: title and description on the left, actions on the right. */
+export function Card({ title, description, actions, children, className }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; children?: ReactNode; className?: string }) {
+  return (
+    <section className={`card ${className ?? ''}`}>
+      {(title || actions) && (
+        <header className="card-head">
+          <div>
+            {title && <h2>{title}</h2>}
+            {description && <p className="card-desc">{description}</p>}
+          </div>
+          {actions && <div className="row">{actions}</div>}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- the fix
+
 export function DiffView({ files }: { files: { path: string; hunks: DiffLine[][] }[] }) {
   return (
-    <div className="row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+    <div className="stack">
       {files.map((f) => (
-        <div className="diff" key={f.path}>
-          <div className="diff-file">{f.path}</div>
+        <div className="code" key={f.path}>
+          <div className="code-head">
+            <Icon name="repo" size={14} />
+            {f.path}
+          </div>
           <pre>
             {f.hunks.map((h, hi) => (
               <div key={hi}>
@@ -102,7 +197,7 @@ export function Gate({ checks }: { checks: Check[] }) {
       {checks.map((c) => (
         <li key={c.name}>
           <span className={`tick ${c.passed ? '' : 'fail'}`} aria-label={c.passed ? 'passed' : 'failed'}>
-            {c.passed ? '✓' : '✕'}
+            <Icon name={c.passed ? 'check' : 'cross'} size={10} />
           </span>
           <span>
             <strong>{c.name}.</strong> <span className="subtle">{c.detail}</span>
@@ -113,29 +208,108 @@ export function Gate({ checks }: { checks: Check[] }) {
   );
 }
 
+// ---------------------------------------------------------------- directive summary
+
+/** Totals for the fleet as it is now: they go down as repositories are fixed and re-inspected. */
 export function Stats({ d }: { d: DirectiveRecord }) {
-  const t = d.sweep.totals;
+  const repos = Object.values(d.repos);
+  const count = (verdict: Finding['verdict']) => repos.reduce((n, r) => n + r.findings.filter((f) => f.verdict === verdict).length, 0);
   return (
     <div className="stats">
-      <Stat value={d.sweep.reposScanned} label={`Repositories inspected · ${d.sweep.filesScanned} files`} />
-      <Stat value={t.confirmed} label="Violations" badge={<span className="badge danger">✕</span>} />
-      <Stat value={t.affectedRepos} label="Repositories affected" />
-      <Stat value={t.inconclusive} label="Calls needing review" badge={<span className="badge warn">?</span>} />
+      <Stat value={d.sweep.reposScanned} label="Repositories inspected" note={`${d.sweep.filesScanned} files`} />
+      <Stat value={count('confirmed')} label="Open violations" tone="danger" icon="cross" />
+      <Stat value={repos.filter((r) => r.state === 'affected').length} label="Repositories affected" tone="danger" icon="repo" />
+      <Stat value={count('inconclusive')} label="Calls needing review" tone="warn" icon="question" />
     </div>
   );
 }
 
-function Stat({ value, label, badge }: { value: number; label: string; badge?: ReactNode }) {
+function Stat({ value, label, note, tone, icon }: { value: number; label: string; note?: string; tone?: 'danger' | 'warn'; icon?: IconName }) {
   return (
     <div className="stat">
-      <div className="value">{value}</div>
-      <div className="label">
-        {badge}
+      <div className="stat-label">
+        {icon && (
+          <span className={`stat-icon ${tone ?? ''}`}>
+            <Icon name={icon} size={12} />
+          </span>
+        )}
         {label}
+      </div>
+      <div className="stat-value">{value}</div>
+      {note && <div className="stat-note">{note}</div>}
+    </div>
+  );
+}
+
+/** Share of tracked repositories that are verified, under review and still violating. */
+export function Progress({ d }: { d: DirectiveRecord }) {
+  const repos = Object.values(d.repos).filter((r) => r.state !== 'clear' || r.workItem);
+  const n = (s: RepoState) => repos.filter((r) => r.state === s).length;
+  const total = Math.max(repos.length, 1);
+  const parts: [RepoState, string][] = [
+    ['verified', 'var(--ok-bold)'],
+    ['review', 'var(--warn-bold)'],
+    ['affected', 'var(--danger-bold)'],
+  ];
+  return (
+    <div className="progress-block">
+      <div className="row spread small">
+        <strong>
+          {n('verified')} of {repos.length} repositories verified
+        </strong>
+        <span className="subtle">
+          {n('affected')} violating · {n('review')} to review
+        </span>
+      </div>
+      <div className="progress" role="img" aria-label={`${n('verified')} of ${repos.length} verified, ${n('review')} to review, ${n('affected')} violating`}>
+        {parts.map(([s, color]) => (n(s) ? <span key={s} style={{ flex: `${n(s)} 0 0`, background: color }} /> : null))}
+        {repos.length === 0 && <span style={{ flex: '1 0 0', background: 'var(--ok-bold)' }} />}
       </div>
     </div>
   );
 }
+
+/** The top of a directive: id, status, rule, where the lesson came from, progress and totals. */
+export function DirectiveHeader({ d, actions, compact }: { d: DirectiveRecord; actions?: ReactNode; compact?: boolean }) {
+  return (
+    <section className="card hero">
+      <div className="row spread wrap">
+        <div className="row wrap">
+          <span className="ad-id">{d.id}</span>
+          <DirectiveStatus status={d.status} />
+          <span className="meta-chip">
+            <Icon name="calendar" size={14} />
+            Issued {new Date(d.issuedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · due {formatDate(d.dueDate)}
+          </span>
+        </div>
+        {actions && <div className="row">{actions}</div>}
+      </div>
+      <div className="hero-rule">
+        <Rich text={d.ruleLabel} />
+      </div>
+      <div className="small subtle">
+        Lesson from <IssueLink k={d.incident.key} /> · {d.incident.summary} · fixed in{' '}
+        <strong className="nowrap">
+          {d.pullRequest.repo} #{d.pullRequest.id}
+        </strong>
+      </div>
+      {!compact && d.incident.rootCause && <p className="small hero-cause">{d.incident.rootCause}</p>}
+      <div className="hero-progress">
+        <Progress d={d} />
+      </div>
+      <div className="hero-stats">
+        <Stats d={d} />
+      </div>
+    </section>
+  );
+}
+
+export function formatDate(iso: string) {
+  const d = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ---------------------------------------------------------------- text search comparison
 
 /** How a text search for the same call would have done, against Fleetwide. */
 export function GrepCompare({ d }: { d: DirectiveRecord }) {
@@ -177,13 +351,13 @@ export function GrepCompare({ d }: { d: DirectiveRecord }) {
           {pad(t.confirmed + t.inconclusive)}
         </div>
       </div>
-      <div className="legend mt-s">
+      <div className="legend mt">
         <span>
           <span className="key" style={{ background: 'var(--ok-bold)' }} />
           Real violation found
         </span>
         <span>
-          <span className="key" style={{ background: 'var(--warn-bg)', border: '1px solid var(--warn-text)' }} />
+          <span className="key noise-key" />
           False alarm
         </span>
         <span>
@@ -195,10 +369,40 @@ export function GrepCompare({ d }: { d: DirectiveRecord }) {
           Needs a person
         </span>
       </div>
-      <p className="small subtle mt-s">
-        A text search for <code>{g.pattern}</code> returns {g.hits} lines: {g.truePositives} real, {g.noise} false alarms, and it misses {g.missed} violations
-        that use another name for the same client. Fleetwide found {t.confirmed}.
+      <p className="callout small">
+        A text search for <code>{g.pattern}</code> returns {g.hits} lines: {g.truePositives} real, {g.noise} false alarms, and it misses {g.missed} violations that use another name for
+        the same client.{' '}
+        <strong>
+          Fleetwide found {t.confirmed}
+          {t.inconclusive > 0 && ` and sent ${t.inconclusive} for review`}.
+        </strong>
       </p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- fleet map
+
+const ORDER: Record<RepoState, number> = { affected: 0, review: 1, verified: 2, clear: 3 };
+const LEGEND: Record<RepoState, (n: number) => string> = {
+  affected: () => 'violating',
+  review: (n) => (n === 1 ? 'needs review' : 'need review'),
+  verified: () => 'verified',
+  clear: () => 'clear',
+};
+
+export function FleetLegend({ repos }: { repos: RepoCompliance[] }) {
+  return (
+    <div className="fleet-legend">
+      {(Object.keys(ORDER) as RepoState[]).map((s) => {
+        const n = repos.filter((r) => r.state === s).length;
+        return (
+          <span key={s} className={`legend-item ${STATE[s].cls}`}>
+            <span className="legend-dot" />
+            {n} {LEGEND[s](n)}
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -214,8 +418,7 @@ export function FleetMap({
   onSelect?: (repo: string) => void;
   flash?: string;
 }) {
-  const order: Record<RepoState, number> = { affected: 0, review: 1, verified: 2, clear: 3 };
-  const sorted = [...repos].sort((a, b) => order[a.state] - order[b.state] || a.repo.localeCompare(b.repo));
+  const sorted = [...repos].sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.repo.localeCompare(b.repo));
   return (
     <div className="fleet">
       {sorted.map((r) => {
@@ -227,21 +430,20 @@ export function FleetMap({
             className={`tile ${r.state} ${selected === r.repo ? 'selected' : ''} ${flash === r.repo ? 'flash' : ''}`}
             onClick={() => onSelect?.(r.repo)}
             title={`${r.repo}: ${STATE[r.state].label}`}
+            aria-pressed={selected === r.repo}
           >
-            <div className="row spread">
-              <span className="name">{r.repo}</span>
-            </div>
-            <div className="row mt-s wrap" style={{ gap: 6 }}>
+            <span className="name">{r.repo}</span>
+            <span className="row tile-status">
               <StateBadge state={r.state} />
-              {r.workItem && <span className="small subtle">{r.workItem.key}</span>}
-            </div>
-            <div className="meta">
+              {r.workItem && <span className="tile-key">{r.workItem.key}</span>}
+            </span>
+            <span className="meta">
               {r.state === 'affected' && `${v} violation${v === 1 ? '' : 's'}`}
               {r.state === 'review' && `${q} call${q === 1 ? '' : 's'} to review`}
               {r.state === 'verified' && `passes at ${r.lastCommit?.slice(0, 8) ?? 'latest'}`}
               {r.state === 'clear' && (r.findings.length ? `${r.findings.length} safe call${r.findings.length === 1 ? '' : 's'}` : 'not affected')}
-              {r.owners.length > 0 && ` · ${r.owners[0]}`}
-            </div>
+              {r.owners.length > 0 && <span className="owner">{r.owners[0]}</span>}
+            </span>
           </button>
         );
       })}
@@ -249,12 +451,24 @@ export function FleetMap({
   );
 }
 
+// ---------------------------------------------------------------- repository detail
+
 export function FindingCard({ f }: { f: Finding }) {
-  const label = f.verdict === 'confirmed' ? <span className="badge danger">✕ Violation</span> : f.verdict === 'inconclusive' ? <span className="badge warn">? Needs review</span> : <span className="badge ok">✓ Safe</span>;
+  const label =
+    f.verdict === 'confirmed' ? (
+      <StateBadge state="affected" />
+    ) : f.verdict === 'inconclusive' ? (
+      <StateBadge state="review" />
+    ) : (
+      <span className="lozenge ok">
+        <Icon name="check" size={12} />
+        Safe
+      </span>
+    );
   return (
     <div className={`finding ${f.verdict}`}>
       <div className="row wrap spread">
-        <span className="row" style={{ gap: 6 }}>
+        <span className="row wrap" style={{ gap: 6 }}>
           {label}
           <code>
             {f.file}:{f.line}
@@ -262,7 +476,7 @@ export function FindingCard({ f }: { f: Finding }) {
           <span className="small subtle">in {f.functionName}()</span>
         </span>
         {f.clone && (
-          <span className="badge info plain" title={`Copy of ${f.clone.seedRepo}/${f.clone.seedFile}`}>
+          <span className="lozenge info plain" title={`Copy of ${f.clone.seedRepo}/${f.clone.seedFile}`}>
             {Math.round(f.clone.similarity * 100)}% copy of {f.clone.seedFunction}()
           </span>
         )}
@@ -277,13 +491,22 @@ export function FindingCard({ f }: { f: Finding }) {
 
 export function RepoDetail({ rc, onReinspect, busy }: { rc: RepoCompliance; onReinspect?: () => void; busy?: boolean }) {
   return (
-    <div className="card">
-      <div className="row spread wrap">
-        <div className="row">
-          <h2>{rc.repo}</h2>
+    <Card
+      className="repo-detail"
+      title={
+        <span className="row">
+          {rc.repo}
           <StateBadge state={rc.state} />
-        </div>
-        <div className="row">
+        </span>
+      }
+      description={
+        <>
+          Owners: {rc.owners.join(', ') || 'unknown'} · last inspected {new Date(rc.lastCheckedAt).toLocaleString()}
+          {rc.lastCommit && ` at ${rc.lastCommit.slice(0, 8)}`}
+        </>
+      }
+      actions={
+        <>
           {rc.workItem && (
             <span className="small">
               Work item <IssueLink k={rc.workItem.key} />
@@ -291,17 +514,21 @@ export function RepoDetail({ rc, onReinspect, busy }: { rc: RepoCompliance; onRe
           )}
           {onReinspect && (
             <button className="btn" onClick={onReinspect} disabled={busy}>
+              <Icon name="refresh" size={14} />
               {busy ? 'Inspecting…' : 'Re-inspect'}
             </button>
           )}
+        </>
+      }
+    >
+      {rc.workItemError && (
+        <div className="mt-s">
+          <Banner tone="warn" title="Work item could not be created.">
+            {rc.workItemError}
+          </Banner>
         </div>
-      </div>
-      <div className="small subtle mt-s">
-        Owners: {rc.owners.join(', ') || 'unknown'} · last inspected {new Date(rc.lastCheckedAt).toLocaleString()}
-        {rc.lastCommit && ` at ${rc.lastCommit.slice(0, 8)}`}
-      </div>
-      {rc.workItemError && <div className="banner warn mt-s small">Work item could not be created: {rc.workItemError}</div>}
-      <div className="mt">
+      )}
+      <div className="stack">
         {rc.findings.length === 0 && <div className="muted">No calls to the target in this repository.</div>}
         {rc.findings.map((f, i) => (
           <FindingCard key={i} f={f} />
@@ -311,46 +538,52 @@ export function RepoDetail({ rc, onReinspect, busy }: { rc: RepoCompliance; onRe
       <ul className="timeline">
         {[...rc.history].reverse().map((h, i) => (
           <li key={i}>
-            <span className="muted" style={{ minWidth: 150 }}>
-              {new Date(h.at).toLocaleString()}
-            </span>
+            <span className={`timeline-dot ${h.confirmed ? 'danger' : h.inconclusive ? 'warn' : 'ok'}`} />
+            <span className="muted timeline-time">{new Date(h.at).toLocaleString()}</span>
             <span className="grow">{h.event}</span>
-            <span className={h.confirmed ? 'badge danger' : h.inconclusive ? 'badge warn' : 'badge ok'}>
+            <span className={`lozenge ${h.confirmed ? 'danger' : h.inconclusive ? 'warn' : 'ok'}`}>
               {h.confirmed ? `${h.confirmed} violation${h.confirmed === 1 ? '' : 's'}` : h.inconclusive ? `${h.inconclusive} to review` : 'passes'}
             </span>
           </li>
         ))}
       </ul>
-    </div>
+    </Card>
   );
 }
 
 export function Example({ d }: { d: DirectiveRecord }) {
+  const before = d.example.before.split('\n');
   return (
     <div className="two-col">
-      <div>
-        <h3>Before the fix</h3>
-        <div className="diff">
-          <pre>
-            {d.example.before.split('\n').map((l, i) => (
-              <span key={i} className="ln">
-                {l}
-              </span>
-            ))}
-          </pre>
+      <div className="code">
+        <div className="code-head">
+          <span className="lozenge danger">
+            <Icon name="cross" size={12} />
+            Before the fix
+          </span>
         </div>
+        <pre>
+          {before.map((l, i) => (
+            <span key={i} className="ln">
+              {l}
+            </span>
+          ))}
+        </pre>
       </div>
-      <div>
-        <h3>After the fix (compliant)</h3>
-        <div className="diff">
-          <pre>
-            {d.example.after.split('\n').map((l, i) => (
-              <span key={i} className={`ln ${l.trim() && !d.example.before.split('\n').includes(l) ? 'add' : ''}`}>
-                {l}
-              </span>
-            ))}
-          </pre>
+      <div className="code">
+        <div className="code-head">
+          <span className="lozenge ok">
+            <Icon name="check" size={12} />
+            After the fix (compliant)
+          </span>
         </div>
+        <pre>
+          {d.example.after.split('\n').map((l, i) => (
+            <span key={i} className={`ln ${l.trim() && !before.includes(l) ? 'add' : ''}`}>
+              {l}
+            </span>
+          ))}
+        </pre>
       </div>
     </div>
   );

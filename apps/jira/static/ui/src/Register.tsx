@@ -1,6 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { call } from './api';
-import { ErrorBanner, Example, FleetMap, Gate, GrepCompare, IssueLink, RepoDetail, Rich, Spinner, Stats } from './components';
+import {
+  Banner,
+  BrandMark,
+  Card,
+  DirectiveHeader,
+  ErrorBanner,
+  Example,
+  FleetLegend,
+  FleetMap,
+  Gate,
+  GrepCompare,
+  Icon,
+  IssueLink,
+  RepoDetail,
+  Rich,
+  Spinner,
+} from './components';
 import type { CheckResult, DirectiveRecord, Settings } from './types';
 
 type Tab = 'directives' | 'editor' | 'settings';
@@ -26,15 +42,32 @@ export function Register() {
   }, []);
 
   const d = list?.find((x) => x.id === current) ?? null;
+  const active = list?.filter((x) => x.status === 'active').length ?? 0;
+  const complied = list?.filter((x) => x.status === 'complied').length ?? 0;
 
   return (
     <div className="page">
-      <div className="row spread">
-        <div>
-          <h1>Fleetwide</h1>
-          <div className="subtle">Fix once. Fixed fleet-wide.</div>
+      <header className="page-head">
+        <div className="row brand">
+          <BrandMark size={40} />
+          <div>
+            <h1>Fix once. Fixed fleet-wide.</h1>
+            <div className="subtle">Every incident fix becomes a directive: an inspection proven on the fix and enforced across every repository.</div>
+          </div>
         </div>
-      </div>
+        {list && list.length > 0 && (
+          <div className="head-stats">
+            <div>
+              <span className="head-num">{active}</span>
+              <span className="small subtle">active</span>
+            </div>
+            <div>
+              <span className="head-num">{complied}</span>
+              <span className="small subtle">complied</span>
+            </div>
+          </div>
+        )}
+      </header>
       <div className="tabs" role="tablist">
         {(
           [
@@ -45,6 +78,7 @@ export function Register() {
         ).map(([k, label]) => (
           <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)} role="tab" aria-selected={tab === k}>
             {label}
+            {k === 'directives' && list && list.length > 0 && <span className="tab-count">{list.length}</span>}
           </button>
         ))}
       </div>
@@ -54,19 +88,30 @@ export function Register() {
         (!list ? (
           <Spinner label="Loading directives…" />
         ) : list.length === 0 ? (
-          <Empty />
+          <Empty onTry={() => setTab('editor')} />
         ) : (
           <>
             {list.length > 1 && (
-              <div className="row wrap" style={{ marginBottom: 12 }}>
+              <div className="directive-picker" role="tablist" aria-label="Directives">
                 {list.map((x) => (
-                  <button key={x.id} className={`btn ${x.id === current ? 'primary' : ''}`} onClick={() => setCurrent(x.id)}>
-                    {x.id}
+                  <button key={x.id} className={`pick ${x.id === current ? 'active' : ''}`} onClick={() => setCurrent(x.id)} role="tab" aria-selected={x.id === current}>
+                    <span className="mono">{x.id}</span>
+                    <span className={`pick-dot ${x.status === 'complied' ? 'ok' : 'danger'}`} />
                   </button>
                 ))}
               </div>
             )}
-            {d && <DirectiveDetail d={d} onChange={(n) => setList((l) => l!.map((x) => (x.id === n.id ? n : x)))} onDeleted={() => { setCurrent(null); void refresh(); }} />}
+            {d && (
+              <DirectiveDetail
+                key={d.id}
+                d={d}
+                onChange={(n) => setList((l) => l!.map((x) => (x.id === n.id ? n : x)))}
+                onDeleted={() => {
+                  setCurrent(null);
+                  void refresh();
+                }}
+              />
+            )}
           </>
         ))}
       {tab === 'editor' && <FleetEditor onPushed={refresh} />}
@@ -75,32 +120,38 @@ export function Register() {
   );
 }
 
-function Empty() {
+function Empty({ onTry }: { onTry: () => void }) {
   return (
-    <div className="card">
+    <div className="card empty">
+      <BrandMark size={48} />
       <h2>No directives yet</h2>
       <p className="subtle">
-        Open an incident in Jira Service Management, find the <strong>Fleetwide</strong> panel, and issue a directive from the fix that resolved it. Fleetwide turns the fix
-        into an inspection, proves it on the fix, and sweeps every repository.
+        Fleetwide turns the fix for an incident into an inspection, proves it on the fix, and sweeps every repository. Issue your first directive from an incident:
       </p>
-    </div>
-  );
-}
-
-function Progress({ d }: { d: DirectiveRecord }) {
-  const repos = Object.values(d.repos).filter((r) => r.state !== 'clear' || r.workItem);
-  const n = (s: string) => repos.filter((r) => r.state === s).length;
-  const total = Math.max(repos.length, 1);
-  return (
-    <div>
-      <div className="progress" role="img" aria-label={`${n('verified')} of ${repos.length} verified`}>
-        <span style={{ width: `${(n('verified') / total) * 100}%`, background: 'var(--ok-bold)' }} />
-        <span style={{ width: `${(n('review') / total) * 100}%`, background: 'var(--warn-bold)' }} />
-        <span style={{ width: `${(n('affected') / total) * 100}%`, background: 'var(--danger-bold)' }} />
-      </div>
-      <div className="small subtle mt-s">
-        {n('verified')} verified · {n('review')} to review · {n('affected')} violating
-      </div>
+      <ol className="how">
+        <li>
+          <span className="how-n">1</span>
+          <span>Open an incident in Jira Service Management, or any work item.</span>
+        </li>
+        <li>
+          <span className="how-n">2</span>
+          <span>
+            Select <strong>Fleetwide</strong> in the work item's apps to open the panel. Fleetwide reads the fix and proposes a rule.
+          </span>
+        </li>
+        <li>
+          <span className="how-n">3</span>
+          <span>
+            Choose how broadly the lesson applies, then select <strong>Issue directive</strong>.
+          </span>
+        </li>
+      </ol>
+      <p className="small muted">
+        Fleetwide starts in demo mode with a 14-service fleet, so it works before you connect Bitbucket.{' '}
+        <button className="link-btn" onClick={onTry}>
+          Look at the demo fleet
+        </button>
+      </p>
     </div>
   );
 }
@@ -126,62 +177,38 @@ function DirectiveDetail({ d, onChange, onDeleted }: { d: DirectiveRecord; onCha
 
   return (
     <>
-      <div className="card">
-        <div className="row spread wrap">
-          <div className="row wrap">
-            <span className="ad-id">{d.id}</span>
-            <span className={`badge ${d.status === 'complied' ? 'ok' : 'danger'}`}>{d.status === 'complied' ? '✓ Fleet complies' : 'Active'}</span>
-            <span className="small muted">
-              Issued {new Date(d.issuedAt).toLocaleDateString()} · due {d.dueDate}
-            </span>
-          </div>
-          <div className="row">
-            <button className="btn" onClick={() => reinspect()} disabled={!!busy}>
-              {busy === '*' ? 'Inspecting…' : 'Re-inspect fleet'}
-            </button>
-          </div>
-        </div>
-        <div className="rule mt">
-          <Rich text={d.ruleLabel} />
-        </div>
-        <div className="small subtle mt-s">
-          Lesson from <IssueLink k={d.incident.key} /> ({d.incident.summary}), fixed in {d.pullRequest.repo} #{d.pullRequest.id}.
-        </div>
-        {d.incident.rootCause && <p className="small">{d.incident.rootCause}</p>}
-        <div className="mt">
-          <Progress d={d} />
-        </div>
-      </div>
+      <DirectiveHeader
+        d={d}
+        actions={
+          <button className="btn" onClick={() => reinspect()} disabled={!!busy}>
+            <Icon name="refresh" size={14} />
+            {busy === '*' ? 'Inspecting…' : 'Re-inspect fleet'}
+          </button>
+        }
+      />
 
       {error && <ErrorBanner error={error} />}
 
-      <div className="card">
-        <Stats d={d} />
-      </div>
-
-      <div className="card">
-        <h3>Fleet</h3>
+      <Card title="Fleet" description="Select a repository to see the evidence." actions={<FleetLegend repos={repos} />}>
         <FleetMap repos={repos} selected={selected} onSelect={setSelected} />
-      </div>
+      </Card>
 
       {selected && d.repos[selected] && <RepoDetail rc={d.repos[selected]} onReinspect={() => reinspect(selected)} busy={busy === selected} />}
 
-      <div className="card">
-        <h3>Compared with a text search</h3>
+      <Card title="Compared with a text search" description="The same question, asked of the same code.">
         <GrepCompare d={d} />
-      </div>
+      </Card>
 
-      <div className="card">
-        <h3>Why this inspection can be trusted</h3>
+      <Card title="Why this inspection can be trusted" description="Before it was issued, the rule was proven on the real fix.">
         <Gate checks={d.validation} />
         <div className="mt">
           <Example d={d} />
         </div>
-      </div>
+      </Card>
 
-      <div className="row mt">
+      <div className="row mt danger-zone">
         <button
-          className="link-btn small"
+          className="link-btn small subtle-link"
           onClick={async () => {
             await call('delete', { id: d.id });
             onDeleted();
@@ -252,27 +279,46 @@ function FleetEditor({ onPushed }: { onPushed: () => void }) {
     }
   };
 
+  const reset = async () => {
+    const n = await call<number>('demoReset');
+    setError(null);
+    setCheck(null);
+    setPushed(null);
+    const r = await call<{ content: string }>('demoFile', { repo, path });
+    setContent(r.content);
+    setOriginal(r.content);
+    if (n) onPushed();
+  };
+
   return (
-    <div className="card">
-      <p className="subtle" style={{ marginTop: 0 }}>
-        Edit any file in the demo fleet. <strong>Check as pull request</strong> runs the same check as the Bitbucket merge check.{' '}
-        <strong>Push to main</strong> saves the change and re-inspects the repository: work items close themselves when the code passes, and reopen if a violation comes back.
-      </p>
-      <div className="row wrap">
-        <select value={repo} onChange={(e) => setRepo(e.target.value)}>
-          {repos.map((r) => (
-            <option key={r.name}>{r.name}</option>
-          ))}
-        </select>
-        <select value={path} onChange={(e) => setPath(e.target.value)} className="grow">
-          {files.map((f) => (
-            <option key={f}>{f}</option>
-          ))}
-        </select>
-        {content !== original && <span className="badge warn">Unsaved changes</span>}
+    <Card
+      title="Edit the demo fleet"
+      description={
+        <>
+          <strong>Check as pull request</strong> runs the same check as the Bitbucket merge check. <strong>Push to main</strong> saves the change and re-inspects the repository: work
+          items close themselves when the code passes, and reopen if a violation comes back.
+        </>
+      }
+    >
+      <div className="editor-frame">
+        <div className="editor-bar">
+          <Icon name="repo" size={14} />
+          <select value={repo} onChange={(e) => setRepo(e.target.value)} aria-label="Repository">
+            {repos.map((r) => (
+              <option key={r.name}>{r.name}</option>
+            ))}
+          </select>
+          <span className="muted">/</span>
+          <select value={path} onChange={(e) => setPath(e.target.value)} className="grow" aria-label="File">
+            {files.map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
+          {content !== original && <span className="lozenge warn bold">Unsaved changes</span>}
+        </div>
+        <textarea className="editor" spellCheck={false} value={content} onChange={(e) => setContent(e.target.value)} aria-label="File contents" />
       </div>
-      <textarea className="editor mt-s" spellCheck={false} value={content} onChange={(e) => setContent(e.target.value)} aria-label="File contents" />
-      <div className="row mt-s wrap">
+      <div className="row mt wrap">
         <button className="btn" disabled={!!busy} onClick={() => run('check')}>
           {busy === 'check' ? 'Checking…' : 'Check as pull request'}
         </button>
@@ -280,27 +326,19 @@ function FleetEditor({ onPushed }: { onPushed: () => void }) {
           {busy === 'push' ? 'Re-inspecting…' : 'Push to main'}
         </button>
         <span className="grow" />
-        <button
-          className="link-btn small"
-          onClick={async () => {
-            const n = await call<number>('demoReset');
-            setError(null);
-            setCheck(null);
-            setPushed(null);
-            const r = await call<{ content: string }>('demoFile', { repo, path });
-            setContent(r.content);
-            setOriginal(r.content);
-            if (n) onPushed();
-          }}
-        >
+        <button className="link-btn small" onClick={reset}>
           Reset the demo fleet
         </button>
       </div>
-      {error && <div className="mt-s"><ErrorBanner error={error} /></div>}
+      {error && (
+        <div className="mt-s">
+          <ErrorBanner error={error} />
+        </div>
+      )}
       {check && (
-        <div className={`banner ${check.passed ? 'ok' : 'danger'} mt`}>
-          <div>
-            <strong>{check.passed ? 'Merge check passes.' : 'Merge blocked.'}</strong> <span>{check.message}</span>
+        <div className="mt">
+          <Banner tone={check.passed ? 'ok' : 'danger'} title={check.passed ? 'Merge check passes.' : 'Merge blocked.'}>
+            <span>{check.passed || check.violations.length === 0 ? check.message : `This change breaks ${check.violations.length === 1 ? 'a directive' : 'directives'}:`}</span>
             {check.violations.map((v, i) => (
               <div key={i} className="small mt-s">
                 <code>
@@ -309,28 +347,26 @@ function FleetEditor({ onPushed }: { onPushed: () => void }) {
                 <span className="ad-id">{v.directive}</span> <Rich text={v.reason} />
               </div>
             ))}
-          </div>
+          </Banner>
         </div>
       )}
       {pushed && (
-        <div className="mt">
-          {pushed.length === 0 && <div className="banner info">Saved. No directives yet, so nothing to re-inspect.</div>}
+        <div className="mt stack">
+          {pushed.length === 0 && <Banner tone="info">Saved. No directives yet, so nothing to re-inspect.</Banner>}
           {pushed.map((p) => (
-            <div key={p.directive} className={`banner ${p.state === 'verified' || p.state === 'clear' ? 'ok' : p.state === 'review' ? 'warn' : 'danger'} mt-s`}>
-              <div>
-                <span className="ad-id">{p.directive}</span> <strong>{repo}</strong>: {p.previous} → <strong>{p.state}</strong>
-                {p.workItem && p.previous !== p.state && (
-                  <>
-                    {' '}
-                    · work item <IssueLink k={p.workItem} /> {p.state === 'verified' ? 'closed by Fleetwide' : p.state === 'affected' ? 'reopened' : 'updated'}
-                  </>
-                )}
-              </div>
-            </div>
+            <Banner key={p.directive} tone={p.state === 'verified' || p.state === 'clear' ? 'ok' : p.state === 'review' ? 'warn' : 'danger'}>
+              <span className="ad-id">{p.directive}</span> <strong>{repo}</strong>: {p.previous} → <strong>{p.state}</strong>
+              {p.workItem && p.previous !== p.state && (
+                <>
+                  {' '}
+                  · work item <IssueLink k={p.workItem} /> {p.state === 'verified' ? 'closed by Fleetwide' : p.state === 'affected' ? 'reopened' : 'updated'}
+                </>
+              )}
+            </Banner>
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -374,52 +410,74 @@ function SettingsForm() {
   };
 
   return (
-    <div className="card" style={{ maxWidth: 680 }}>
-      <div className="field">
-        <label>Repositories come from</label>
-        <select value={s.source} onChange={(e) => setS({ ...s, source: e.target.value as Settings['source'] })}>
-          <option value="demo">Demo fleet (Acme Pay, 14 services, bundled)</option>
-          <option value="bitbucket">Bitbucket Cloud workspace</option>
-        </select>
-      </div>
-      {s.source === 'bitbucket' && (
-        <>
+    <div className="settings">
+      <Card title="Repositories" description="Where Fleetwide inspects code.">
+        <div className="field">
+          <label htmlFor="source">Repositories come from</label>
+          <select id="source" value={s.source} onChange={(e) => setS({ ...s, source: e.target.value as Settings['source'] })}>
+            <option value="demo">Demo fleet (Acme Pay, 14 services, bundled)</option>
+            <option value="bitbucket">Bitbucket Cloud workspace</option>
+          </select>
+        </div>
+        {s.source === 'bitbucket' && (
+          <>
+            <div className="field">
+              <label htmlFor="workspace">Bitbucket workspace</label>
+              <input id="workspace" type="text" value={s.workspace ?? ''} onChange={(e) => setS({ ...s, workspace: e.target.value.trim() })} placeholder="acme-pay" />
+            </div>
+            <div className="field">
+              <label htmlFor="filter">Only repositories matching (regular expression, optional)</label>
+              <input id="filter" type="text" value={s.repoFilter ?? ''} onChange={(e) => setS({ ...s, repoFilter: e.target.value })} placeholder="-service$" />
+            </div>
+            <p className="help">
+              Bitbucket access uses the encrypted variables <code>BITBUCKET_TOKEN</code>, or <code>BITBUCKET_EMAIL</code> and <code>BITBUCKET_API_TOKEN</code>, set with{' '}
+              <code>forge variables set --encrypt</code>.
+            </p>
+          </>
+        )}
+      </Card>
+
+      <Card title="Work items" description="Where directive work items are created.">
+        <div className="field-row">
           <div className="field">
-            <label>Bitbucket workspace</label>
-            <input type="text" value={s.workspace ?? ''} onChange={(e) => setS({ ...s, workspace: e.target.value.trim() })} placeholder="acme-pay" />
+            <label htmlFor="project">Project for work items</label>
+            <input id="project" type="text" value={s.projectKey ?? ''} onChange={(e) => setS({ ...s, projectKey: e.target.value.trim().toUpperCase() })} placeholder="PAY" />
+            <span className="help">Leave blank to use the incident's project.</span>
           </div>
           <div className="field">
-            <label>Only repositories matching (regular expression, optional)</label>
-            <input type="text" value={s.repoFilter ?? ''} onChange={(e) => setS({ ...s, repoFilter: e.target.value })} placeholder="-service$" />
+            <label htmlFor="type">Work item type</label>
+            <input id="type" type="text" value={s.issueType ?? 'Task'} onChange={(e) => setS({ ...s, issueType: e.target.value })} />
           </div>
-          <div className="small subtle" style={{ marginBottom: 12 }}>
-            Bitbucket access uses the encrypted variables <code>BITBUCKET_TOKEN</code>, or <code>BITBUCKET_EMAIL</code> and <code>BITBUCKET_API_TOKEN</code>, set with{' '}
-            <code>forge variables set --encrypt</code>.
-          </div>
-        </>
+        </div>
+      </Card>
+
+      <Card title="Code owners → Jira assignees" description="Fleetwide routes each work item to the owner of the repository, from CODEOWNERS.">
+        <div className="field">
+          <label htmlFor="owners">One per line: handle account-id</label>
+          <textarea id="owners" className="editor small-editor" value={owners} onChange={(e) => setOwners(e.target.value)} placeholder="@acme/checkout-orders 5b10ac8d82e05b22cc7d4ef5" />
+        </div>
+      </Card>
+
+      {guardUrl && (
+        <Card title="Fleetwide Guard for Bitbucket" description="Pair the Bitbucket merge check with this site: set this URL as FLEETWIDE_URL in the Guard app.">
+          <code className="copy-box">{guardUrl}</code>
+        </Card>
       )}
-      <div className="field">
-        <label>Project for work items (blank: the incident's project)</label>
-        <input type="text" value={s.projectKey ?? ''} onChange={(e) => setS({ ...s, projectKey: e.target.value.trim().toUpperCase() })} placeholder="PAY" />
-      </div>
-      <div className="field">
-        <label>Work item type</label>
-        <input type="text" value={s.issueType ?? 'Task'} onChange={(e) => setS({ ...s, issueType: e.target.value })} />
-      </div>
-      <div className="field">
-        <label>Code owners → Jira assignees (one per line: handle account-id)</label>
-        <textarea className="editor" style={{ minHeight: 90 }} value={owners} onChange={(e) => setOwners(e.target.value)} placeholder="@acme/checkout-orders 5b10ac8d82e05b22cc7d4ef5" />
-      </div>
-      <div className="row">
+
+      <div className="row save-bar">
         <button className="btn primary" onClick={save}>
           Save
         </button>
-        {saved && <span className="badge ok">Saved</span>}
+        {saved && (
+          <span className="lozenge ok bold">
+            <Icon name="check" size={12} />
+            Saved
+          </span>
+        )}
       </div>
-      {error && <div className="mt-s"><ErrorBanner error={error} /></div>}
-      {guardUrl && (
-        <div className="mt small subtle">
-          Fleetwide Guard (Bitbucket) pairing URL: <code style={{ wordBreak: 'break-all' }}>{guardUrl}</code>
+      {error && (
+        <div className="mt-s">
+          <ErrorBanner error={error} />
         </div>
       )}
     </div>
