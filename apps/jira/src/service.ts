@@ -9,7 +9,7 @@ import {
   type Invariant,
   type Repo,
   type SourceFile,
-} from '@airworthy/engine';
+} from '@antibody/engine';
 import { fetch } from '@forge/api';
 import { bullets, code, codeBlock, doc, h, inline, p, panel, strong, text } from './adf';
 import { diffHunks, statementAt } from './diff';
@@ -51,7 +51,7 @@ function bitbucketTransport(): BitbucketTransport {
 
 export function sourceFor(kind: SourceKind, settings: Settings): FleetSource {
   if (kind === 'bitbucket') {
-    if (!settings.workspace) throw new Error('Set a Bitbucket workspace in Airworthy settings first.');
+    if (!settings.workspace) throw new Error('Set a Bitbucket workspace in Antibody settings first.');
     return new BitbucketSource(bitbucketTransport(), settings.workspace, settings.repoFilter);
   }
   return new DemoSource();
@@ -174,7 +174,7 @@ export async function issueDirective(input: { issueKey: string; editIndex?: numb
 
   const drafts = draftDirectives(fix);
   const d = drafts[input.editIndex ?? 0];
-  if (!d) throw new Error('Airworthy could not derive a checkable rule from this fix.');
+  if (!d) throw new Error('Antibody could not derive a checkable rule from this fix.');
   const option = d.options.find((o) => o.id === (input.optionId ?? d.recommended));
   if (!option || !option.validation.passed) throw new Error('This rule did not pass the validation gate, so it cannot be issued.');
   const rule = option.invariant;
@@ -234,7 +234,7 @@ export async function issueDirective(input: { issueKey: string; editIndex?: numb
     },
   };
   record.summary =
-    `${incident.key} was fixed in ${pullRequest.repo} #${pullRequest.id}. Airworthy turned the fix into an inspection, proved it on the fix itself, ` +
+    `${incident.key} was fixed in ${pullRequest.repo} #${pullRequest.id}. Antibody turned the fix into an inspection, proved it on the fix itself, ` +
     `and swept ${fleet.length} repositories: ${result.totals.confirmed} violation(s) in ${result.totals.affectedRepos} repositories` +
     (result.totals.inconclusive ? `, ${result.totals.inconclusive} call(s) need review.` : '.') +
     (failed.length ? ` Could not read: ${failed.join(', ')}.` : '');
@@ -260,13 +260,13 @@ export async function issueDirective(input: { issueKey: string; editIndex?: numb
             issuetype: { id: issueType!.id },
             summary: `[${id}] ${rc.state === 'review' ? 'Review' : 'Fix'} ${rc.repo}: ${plain(record.ruleLabel)}`.slice(0, 250),
             description: workItemDescription(record, rc),
-            labels: ['airworthy', id, rc.state === 'review' ? 'airworthy-review' : 'airworthy-fix'],
+            labels: ['antibody', id, rc.state === 'review' ? 'antibody-review' : 'antibody-fix'],
             duedate: record.dueDate,
             ...(assignee ? { assignee: { accountId: assignee } } : {}),
           });
           rc.workItem = { key: wi.key, id: wi.id };
           await setWorkItem(wi.key, { directiveId: id, repo: rc.repo });
-          await Promise.allSettled([linkIssues(incident.key, wi.key), setProperty(wi.key, 'airworthy', { id, repo: rc.repo })]);
+          await Promise.allSettled([linkIssues(incident.key, wi.key), setProperty(wi.key, 'antibody', { id, repo: rc.repo })]);
         } catch (e) {
           rc.workItemError = String(e).slice(0, 300);
         }
@@ -368,7 +368,7 @@ export async function onWorkItemUpdated(issueKey: string): Promise<string> {
     return 'reopened';
   }
   if (r.repo.state === 'review') {
-    // Only calls Airworthy cannot decide remain: a person may accept them.
+    // Only calls Antibody cannot decide remain: a person may accept them.
     r.repo.state = 'verified';
     r.repo.history.push({ at: new Date().toISOString(), event: 'Review accepted by a person', commit: r.repo.lastCommit, confirmed: 0, inconclusive: r.repo.findings.filter((f) => f.verdict === 'inconclusive').length });
     r.directive.status = isComplied(r.directive) ? 'complied' : 'active';
@@ -423,7 +423,7 @@ export async function checkAgainstDirectives(files: SourceFile[], context: Sourc
       ? `Blocked by ${[...new Set(blocking.map((v) => v.directive))].join(', ')}: ` +
         blocking.map((v) => `${v.file}:${v.line} ${plain(v.reason)}`).join('; ')
       : violations.length
-        ? `Passed, with ${violations.length} call(s) Airworthy could not decide: ${violations.map((v) => `${v.file}:${v.line}`).join(', ')}`
+        ? `Passed, with ${violations.length} call(s) Antibody could not decide: ${violations.map((v) => `${v.file}:${v.line}`).join(', ')}`
         : `Passed ${directives.length} directive(s).`,
   };
 }
@@ -460,7 +460,7 @@ function workItemDescription(d: DirectiveRecord, rc: RepoCompliance) {
     codeBlock('typescript', d.example.after),
     h(3, 'How this work item closes'),
     p(
-      text('Airworthy re-inspects '),
+      text('Antibody re-inspects '),
       code(rc.repo),
       text(' when code is pushed to its default branch, and closes this work item itself once the code passes. Moving it to Done by hand triggers a re-inspection; it reopens if the violation is still there.'),
     ),
@@ -482,7 +482,7 @@ function incidentComment(d: DirectiveRecord) {
 
 function verifiedComment(d: DirectiveRecord, rc: RepoCompliance) {
   return doc(
-    panel('success', p(strong('Verified by Airworthy. '), text(`Re-inspection of ${rc.repo} at ${shortCommit(rc.lastCommit)} found no violations of ${d.id}.`))),
+    panel('success', p(strong('Verified by Antibody. '), text(`Re-inspection of ${rc.repo} at ${shortCommit(rc.lastCommit)} found no violations of ${d.id}.`))),
     p(text('This work item was closed because the code passes, not because someone moved it.')),
   );
 }
@@ -496,7 +496,7 @@ function regressionComment(d: DirectiveRecord, rc: RepoCompliance) {
 
 function reopenedComment(d: DirectiveRecord, rc: RepoCompliance) {
   return doc(
-    panel('error', p(strong('Reopened by Airworthy. '), text(`This was moved to Done, but ${rc.repo} at ${shortCommit(rc.lastCommit)} still violates ${d.id}:`))),
+    panel('error', p(strong('Reopened by Antibody. '), text(`This was moved to Done, but ${rc.repo} at ${shortCommit(rc.lastCommit)} still violates ${d.id}:`))),
     findingBullets(rc),
     p(text('It will close by itself once a push to the default branch passes re-inspection.')),
   );

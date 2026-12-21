@@ -1,9 +1,9 @@
-// Airworthy Guard: the Bitbucket half of Airworthy.
+// Antibody Guard: the Bitbucket half of Antibody.
 //  - Merge check: blocks a pull request that breaks a directive (an incident's lesson).
-//  - Push trigger: when a default branch changes, sends a snapshot to Airworthy in Jira, which
+//  - Push trigger: when a default branch changes, sends a snapshot to Antibody in Jira, which
 //    re-inspects the repository and closes (or reopens) its work item.
 import api, { assumeTrustedRoute, fetch } from '@forge/api';
-import { BitbucketSource, type BitbucketTransport } from '@airworthy/bitbucket';
+import { BitbucketSource, type BitbucketTransport } from '@antibody/bitbucket';
 import { createHmac } from 'node:crypto';
 
 const transport: BitbucketTransport = (path) => api.asApp().requestBitbucket(assumeTrustedRoute(path), { headers: { Accept: 'application/json' } });
@@ -17,21 +17,21 @@ async function bb<T>(path: string): Promise<T> {
   return JSON.parse(text) as T;
 }
 
-/** Call Airworthy in Jira through its web trigger, signed with the shared secret. */
+/** Call Antibody in Jira through its web trigger, signed with the shared secret. */
 async function directive<T>(body: unknown): Promise<T> {
-  const url = process.env.AIRWORTHY_URL;
-  const secret = process.env.AIRWORTHY_SHARED_SECRET;
-  if (!url || !secret) throw new Error('Pair Airworthy Guard first: set AIRWORTHY_URL and AIRWORTHY_SHARED_SECRET with `forge variables set --encrypt`.');
+  const url = process.env.ANTIBODY_URL;
+  const secret = process.env.ANTIBODY_SHARED_SECRET;
+  if (!url || !secret) throw new Error('Pair Antibody Guard first: set ANTIBODY_URL and ANTIBODY_SHARED_SECRET with `forge variables set --encrypt`.');
   const payload = JSON.stringify(body);
   const ts = String(Date.now());
   const sig = createHmac('sha256', secret).update(`${ts}.${payload}`).digest('hex');
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-airworthy-timestamp': ts, 'x-airworthy-signature': sig },
+    headers: { 'Content-Type': 'application/json', 'x-antibody-timestamp': ts, 'x-antibody-signature': sig },
     body: payload,
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`Airworthy answered ${res.status}: ${text.slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Antibody answered ${res.status}: ${text.slice(0, 200)}`);
   return JSON.parse(text) as T;
 }
 
@@ -52,16 +52,16 @@ export async function mergeCheck(event: MergeCheckEvent) {
       `/2.0/repositories/${ws}/${repoId}/pullrequests/${event.pullrequest.id}/diffstat?pagelen=100&fields=values.status,values.new.path`,
     );
     const changed = diff.values.filter((d) => d.status !== 'removed' && d.new?.path).map((d) => d.new!.path);
-    if (!changed.some((p) => /\.(?:[cm]?[jt]sx?)$/.test(p))) return { success: true, message: 'Airworthy: no JavaScript or TypeScript changes.' };
+    if (!changed.some((p) => /\.(?:[cm]?[jt]sx?)$/.test(p))) return { success: true, message: 'Antibody: no JavaScript or TypeScript changes.' };
 
     const source = new BitbucketSource(transport, ws);
     const files = await source.snapshot(repoId, pr.source.commit.hash);
     const r = await directive<{ passed: boolean; message: string }>({ op: 'check', repo: repo.slug, changed, files });
-    return { success: r.passed, message: `Airworthy: ${r.message}`.slice(0, 1000) };
+    return { success: r.passed, message: `Antibody: ${r.message}`.slice(0, 1000) };
   } catch (e) {
-    // Fail open with a clear message: a Airworthy outage should not freeze every merge.
+    // Fail open with a clear message: a Antibody outage should not freeze every merge.
     console.error(e);
-    return { success: true, message: `Airworthy could not run its check: ${e instanceof Error ? e.message : e}` };
+    return { success: true, message: `Antibody could not run its check: ${e instanceof Error ? e.message : e}` };
   }
 }
 

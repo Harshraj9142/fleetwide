@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 // @ts-ignore: plain JS loader
 import { loadDemo } from '../../demo-fleet/load.mjs';
-import { draftDirectives } from '@airworthy/engine';
+import { draftDirectives } from '@antibody/engine';
 import { BitbucketSource, parsePullRequestUrl, type BitbucketTransport } from '../src/index';
 
 /** A fake Bitbucket Cloud REST API serving the demo fleet, with pagination. */

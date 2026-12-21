@@ -50,7 +50,7 @@ export function Panel({ issueKey }: { issueKey: string }) {
       <div className="app">
         <div className="card">
           <SectionTitle step={1}>Which pull request fixed {draft.incident.key}?</SectionTitle>
-          <p className="subtle">Airworthy reads the fix and turns it into an inspection for every repository.</p>
+          <p className="subtle">Antibody reads the fix and turns it into an inspection for every repository.</p>
           <div className="row">
             <input type="text" className="grow" placeholder="https://bitbucket.org/workspace/repo/pull-requests/42" value={prUrl} onChange={(e) => setPrUrl(e.target.value)} />
             <button className="btn primary" disabled={!prUrl} onClick={() => load(prUrl)}>
@@ -72,7 +72,7 @@ export function Panel({ issueKey }: { issueKey: string }) {
     <div className="app">
       {draft.source === 'demo' && (
         <div className="banner info small" style={{ marginBottom: 12 }}>
-          Demo mode: Airworthy is using the bundled Acme Pay fleet (14 services) and the fix for its double-refund incident. Switch to Bitbucket in Airworthy settings.
+          Demo mode: Antibody is using the bundled Acme Pay fleet (14 services) and the fix for its double-refund incident. Switch to Bitbucket in Antibody settings.
         </div>
       )}
 
@@ -92,9 +92,9 @@ export function Panel({ issueKey }: { issueKey: string }) {
 
       <div className="card">
         <SectionTitle step={2} done={!!edit}>
-          What Airworthy learned
+          What Antibody learned
         </SectionTitle>
-        {!edit && <div className="banner warn">Airworthy could not derive a checkable rule from this fix, so it will not guess. Supported fixes add a required property to a call, or wrap a call.</div>}
+        {!edit && <div className="banner warn">Antibody could not derive a checkable rule from this fix, so it will not guess. Supported fixes add a required property to a call, or wrap a call.</div>}
         {edit && (
           <>
             <p style={{ marginTop: 0 }}>
@@ -126,7 +126,7 @@ export function Panel({ issueKey }: { issueKey: string }) {
       <div className="card">
         <SectionTitle step={3}>Issue the directive</SectionTitle>
         <p className="small subtle" style={{ marginTop: 0 }}>
-          Airworthy inspects every repository, opens a work item for each owner with a due date from the incident's severity ({draft.incident.severity}), and closes each one
+          Antibody inspects every repository, opens a work item for each owner with a due date from the incident's severity ({draft.incident.severity}), and closes each one
           only when the code passes.
         </p>
         <div className="row">
@@ -196,7 +196,7 @@ function Issued({ d, selectedRepo, onSelect }: { d: DirectiveRecord; selectedRep
               <span className="muted">{r.owners.join(', ')}</span>
             </div>
           ))}
-          <p className="small muted">Due {d.dueDate}. Open Airworthy from the Apps menu to follow the fleet.</p>
+          <p className="small muted">Due {d.dueDate}. Open Antibody from the Apps menu to follow the fleet.</p>
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-/* Airworthy UI. Colors come from Atlassian design tokens so Jira's light and dark themes both work. */
+/* Antibody UI. Colors come from Atlassian design tokens so Jira's light and dark themes both work. */
 :root {
   --text: var(--ds-text, #172b4d);
   --text-subtle: var(--ds-text-subtle, #44546f);

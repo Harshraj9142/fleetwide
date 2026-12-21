@@ -137,7 +137,7 @@ function Stat({ value, label, badge }: { value: number; label: string; badge?: R
   );
 }
 
-/** How a text search for the same call would have done, against Airworthy. */
+/** How a text search for the same call would have done, against Antibody. */
 export function GrepCompare({ d }: { d: DirectiveRecord }) {
   const g = d.sweep.grep;
   const t = d.sweep.totals;
@@ -168,12 +168,12 @@ export function GrepCompare({ d }: { d: DirectiveRecord }) {
           {pad(g.truePositives + grepReview + g.noise + g.missed)}
         </div>
         <div className="who">
-          Airworthy
+          Antibody
           <span className="small muted">module-aware inspection</span>
         </div>
-        <div className="bar" role="img" aria-label={`Airworthy: ${t.confirmed} violations, ${t.inconclusive} for review, none missed`}>
+        <div className="bar" role="img" aria-label={`Antibody: ${t.confirmed} violations, ${t.inconclusive} for review, none missed`}>
           {seg(t.confirmed, 'tp', `${t.confirmed} violations, each with evidence`)}
-          {seg(t.inconclusive, 'review', `${t.inconclusive} call(s) Airworthy cannot decide: sent for review`)}
+          {seg(t.inconclusive, 'review', `${t.inconclusive} call(s) Antibody cannot decide: sent for review`)}
           {pad(t.confirmed + t.inconclusive)}
         </div>
       </div>
@@ -197,7 +197,7 @@ export function GrepCompare({ d }: { d: DirectiveRecord }) {
       </div>
       <p className="small subtle mt-s">
         A text search for <code>{g.pattern}</code> returns {g.hits} lines: {g.truePositives} real, {g.noise} false alarms, and it misses {g.missed} violations
-        that use another name for the same client. Airworthy found {t.confirmed}.
+        that use another name for the same client. Antibody found {t.confirmed}.
       </p>
     </div>
   );

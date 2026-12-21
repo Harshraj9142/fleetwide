@@ -102,7 +102,7 @@ export async function fleetStatusAction(payload: Payload) {
   };
 }
 
-/** explain-finding: the evidence behind Airworthy's verdict for one repository. */
+/** explain-finding: the evidence behind Antibody's verdict for one repository. */
 export async function explainFindingAction(payload: Payload) {
   const d = await find(input(payload, 'directiveId'));
   const repo = input(payload, 'repo');

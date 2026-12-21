@@ -6,7 +6,7 @@ export type {
   PullRequestInfo,
   IncidentInfo,
 } from '../../../src/types';
-export type { Finding } from '@airworthy/engine';
+export type { Finding } from '@antibody/engine';
 
 export interface DiffLine {
   kind: ' ' | '+' | '-';

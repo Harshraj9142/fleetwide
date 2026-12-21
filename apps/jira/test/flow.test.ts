@@ -16,7 +16,7 @@ beforeEach(() => {
   jira.reset();
 });
 
-describe('Airworthy end to end, on the demo fleet with a fake Jira', () => {
+describe('Antibody end to end, on the demo fleet with a fake Jira', () => {
   test('draft: reads the fix and proposes a validated rule', async () => {
     const d = await svc.draft('INC-7');
     expect(d.needsPullRequest).toBe(false);
@@ -48,7 +48,7 @@ describe('Airworthy end to end, on the demo fleet with a fake Jira', () => {
     expect(jira.issues.get(checkout)!.fields.summary).toContain('[AD-');
     expect(jira.issues.get(checkout)!.fields.duedate).toBeTruthy();
 
-    // Someone closes the checkout work item without fixing the code: Airworthy reopens it.
+    // Someone closes the checkout work item without fixing the code: Antibody reopens it.
     await apiMock.default.asApp().requestJira(`/rest/api/3/issue/${checkout}/transitions`, { method: 'POST', body: JSON.stringify({ transition: { id: '31' } }) });
     expect(jira.status(checkout)).toBe('done');
     expect(await svc.onWorkItemUpdated(checkout)).toBe('reopened');
@@ -69,7 +69,7 @@ describe('Airworthy end to end, on the demo fleet with a fake Jira', () => {
     expect(r.previous).toBe('affected');
     expect(r.repo.state).toBe('verified');
     expect(jira.status(checkout)).toBe('done');
-    expect(JSON.stringify(jira.issues.get(checkout)!.comments.at(-1))).toContain('Verified by Airworthy');
+    expect(JSON.stringify(jira.issues.get(checkout)!.comments.at(-1))).toContain('Verified by Antibody');
 
     // The bug comes back: regression, the work item reopens.
     await demo.setDemoFile('checkout-service', path, file('checkout-service', path));

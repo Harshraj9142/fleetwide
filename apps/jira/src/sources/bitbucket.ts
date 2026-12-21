@@ -1,1 +1,1 @@
-export { BitbucketSource, parsePullRequestUrl, type BitbucketTransport } from '@airworthy/bitbucket';
+export { BitbucketSource, parsePullRequestUrl, type BitbucketTransport } from '@antibody/bitbucket';

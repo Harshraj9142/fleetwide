@@ -1,5 +1,5 @@
 import { kvs, WhereConditions } from '@forge/kvs';
-import type { Fix } from '@airworthy/engine';
+import type { Fix } from '@antibody/engine';
 import { DEMO } from '../generated/demo';
 import type { PullRequestInfo } from '../types';
 import { contentHash, type FixRef, type FleetSource, type LoadedRepo } from './source';
@@ -8,7 +8,7 @@ const OVERRIDE = 'demo-file:';
 
 /**
  * The bundled "Acme Pay" fleet: 14 services. Edits made in the demo code editor are stored as
- * overrides, so judges can change code and watch Airworthy re-inspect it.
+ * overrides, so judges can change code and watch Antibody re-inspect it.
  */
 export class DemoSource implements FleetSource {
   readonly kind = 'demo' as const;

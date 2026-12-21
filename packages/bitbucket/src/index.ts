@@ -1,4 +1,4 @@
-import { CODEOWNERS_PATHS, type Fix, type SourceFile } from '@airworthy/engine';
+import { CODEOWNERS_PATHS, type Fix, type SourceFile } from '@antibody/engine';
 export interface PullRequestInfo {
   repo: string;
   id: number | string;

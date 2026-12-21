@@ -1,4 +1,4 @@
-import type { Fix, Repo } from '@airworthy/engine';
+import type { Fix, Repo } from '@antibody/engine';
 import type { PullRequestInfo } from '../types';
 
 export interface LoadedRepo {

@@ -1,8 +1,8 @@
 modules:
   bitbucket:mergeCheck:
-    - key: airworthy-merge-check
+    - key: antibody-merge-check
       function: merge-check
-      name: Airworthy
+      name: Antibody
       description: Blocks pull requests that reintroduce a bug an incident already taught your team about.
       triggers:
         - on-code-pushed

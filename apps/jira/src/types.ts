@@ -1,4 +1,4 @@
-import type { Finding, Fingerprint, Fix, Invariant, Repo, SweepResult } from '@airworthy/engine';
+import type { Finding, Fingerprint, Fix, Invariant, Repo, SweepResult } from '@antibody/engine';
 
 export interface DemoData {
   fleet: Repo[];

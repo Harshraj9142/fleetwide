@@ -1,5 +1,5 @@
 {
-  "name": "@airworthy/engine",
+  "name": "@antibody/engine",
   "version": "0.1.0",
   "description": "Fix-derived, fix-validated inspections: synthesize, validate and sweep",
   "type": "module",

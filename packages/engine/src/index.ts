@@ -34,7 +34,7 @@ export interface DirectiveDraft {
 }
 
 /**
- * Step 1-2 of Airworthy: read the fix, derive candidate inspections, and run every candidate
+ * Step 1-2 of Antibody: read the fix, derive candidate inspections, and run every candidate
  * through the validation gate. Nothing here calls an LLM; every result is deterministic.
  */
 export function draftDirectives(fix: Fix): DirectiveDraft[] {
